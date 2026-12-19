@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ගණිතගෙදර - Smart LMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Noto Sans Sinhala', sans-serif; background:#020617; color:#f8fafc; }</style>
+</head>
+<body class="p-4 max-w-5xl mx-auto space-y-5">
+
+  <!-- Header -->
+  <header class="bg-slate-900 border border-yellow-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold text-yellow-400">ගණිතගෙදර - රොෂාන් මාරඹගේ</h1>
+      <p class="text-xs text-slate-400">වල්ගම, මාතර • 077 33 89 479 • Prefix: GG</p>
+    </div>
+    <button onclick="openModal()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">+ නව සිසුවෙක්</button>
+  </header>
+
+  <!-- Scanner Box -->
+  <section class="bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-3">
+    <div class="flex gap-2">
+      <input id="scan-input" type="text" placeholder="ID Scan කරන්න හෝ ටයිප් කරන්න (උදා: GG001)" onkeydown="if(event.key==='Enter') doScan()" class="flex-1 bg-slate-950 border border-yellow-400/60 rounded-xl px-4 py-2.5 text-yellow-300 font-mono font-bold uppercase focus:outline-none">
+      <button onclick="doScan()" class="bg-yellow-400 text-slate-950 font-bold px-5 rounded-xl text-sm">SCAN</button>
+    </div>
+    <div id="scan-result" class="text-center text-xs text-slate-400 py-2">ස්කෑන් කිරීමට සූදානම්...</div>
+  </section>
+
+  <!-- Students Table -->
+  <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+    <table class="w-full text-left text-xs border-collapse">
+      <thead>
+        <tr class="text-slate-400 border-b border-slate-800">
+          <th class="p-2.5">ID</th><th class="p-2.5">නම</th><th class="p-2.5">ශ්‍රේණිය</th><th class="p-2.5">ගාස්තුව</th><th class="p-2.5">තත්ත්වය</th><th class="p-2.5">අද පැමිණීම</th><th class="p-2.5 text-right">ක්‍රියා</th>
+        </tr>
+      </thead>
+      <tbody id="tbody" class="divide-y divide-slate-800/70"></tbody>
+    </table>
+  </section>
+
+  <!-- Add Student Modal -->
+  <div id="modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4">
+    <form onsubmit="saveStu(event)" class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-md space-y-3 text-xs">
+      <h2 class="text-base font-bold text-yellow-400">නව සිසුවෙක් (ගණිතගෙදර)</h2>
+      <input id="s-id" required placeholder="ID (GG003)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-yellow-400 font-mono uppercase">
+      <input id="s-name" required placeholder="සිසුවාගේ නම" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="s-grade" required placeholder="ශ්‍රේණිය (11)" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white">
+        <input id="s-fee" type="number" required value="2000" placeholder="ගාස්තුව" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold">
+      </div>
+      <input id="s-phone" required placeholder="WhatsApp අංක (9477... , 9471...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white font-mono">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-800 rounded-xl">වසන්න</button>
+        <button type="submit" class="px-4 py-2 bg-yellow-400 text-slate-950 font-bold rounded-xl">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const KEY = 'lms_ganithagedara_v1';
+    const INST = 'ගණිතගෙදර';
+    const PREFIX = 'GG';
+    let students = JSON.parse(localStorage.getItem(KEY)) || [
+      { id: 'GG001', name: 'කවිඳු සංකල්ප', grade: '11', fee: 2000, phone: '94771234567', paid: true, today: '' },
+      { id: 'GG002', name: 'දිනුක චමෝද්', grade: '8', fee: 1800, phone: '94705678901', paid: false, today: '' }
+    ];
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(students));
+
+    function render() {
+      document.getElementById('tbody').innerHTML = students.map(s => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="p-2.5 font-mono font-bold text-yellow-400">${s.id}</td>
+          <td class="p-2.5 font-bold">${s.name}<div class="text-[10px] text-slate-400 font-mono">${s.phone}</div></td>
+          <td class="p-2.5">${s.grade} ශ්‍රේණිය</td>
+          <td class="p-2.5">රු. ${s.fee}</td>
+          <td class="p-2.5">${s.paid ? '<span class="text-emerald-400 font-bold">PAID</span>' : '<span class="text-red-400 font-bold">UNPAID</span>'}</td>
+          <td class="p-2.5">${s.today || '<span class="text-slate-500">—</span>'}</td>
+          <td class="p-2.5 text-right space-x-1">
+            ${!s.paid ? `<button onclick="markPaid('${s.id}')" class="bg-emerald-500 text-slate-950 font-bold px-2 py-1 rounded-lg">Pay</button>` : ''}
+            <button onclick="sendWA('${s.id}')" class="bg-blue-500/20 text-blue-300 px-2 py-1 rounded-lg">WA</button>
+            <button onclick="delStu('${s.id}')" class="bg-red-500/20 text-red-400 px-2 py-1 rounded-lg">X</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function doScan() {
+      const el = document.getElementById('scan-input');
+      const id = el.value.trim().toUpperCase();
+      el.value = ''; el.focus();
+      const s = students.find(x => x.id === id);
+      const res = document.getElementById('scan-result');
+      if (!s) return res.innerHTML = `<span class="text-red-400 font-bold">හඳුනා නොගත් අංකයකි: ${id}</span>`;
+      s.today = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      save(); render();
+      res.innerHTML = `<div class="p-3 rounded-xl ${s.paid ? 'bg-emerald-950 border border-emerald-500 text-emerald-200' : 'bg-red-950 border border-red-500 text-red-200'}">
+        <b>${s.name} (${s.id})</b> • පැමිණීම: ${s.today} • ${s.paid ? 'ගෙවා ඇත (PAID)' : `හිඟ: රු. ${s.fee} <button onclick="markPaid('${s.id}')" class="ml-2 bg-emerald-400 text-slate-950 px-2 py-0.5 rounded font-bold">Pay</button>`}
+      </div>`;
+    }
+
+    function markPaid(id) {
+      const s = students.find(x => x.id === id);
+      if (s) { s.paid = true; save(); render(); }
+    }
+
+    function delStu(id) {
+      students = students.filter(x => x.id !== id);
+      save(); render();
+    }
+
+    function sendWA(id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      const phone = s.phone.split(',')[0].replace(/\D/g, '');
+      const msg = encodeURIComponent(`*${INST} - මාතර*\nසිසුවා: ${s.name} (${s.id})\nතත්ත්වය: ${s.paid ? 'ගාස්තු ගෙවා ඇත (PAID)' : 'හිඟ ගාස්තු: රු. ' + s.fee}\nරොෂාන් මාරඹගේ (077 33 89 479)`);
+      window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+    }
+
+    function openModal() {
+      document.getElementById('s-id').value = PREFIX + String(students.length + 1).padStart(3, '0');
+      document.getElementById('modal').classList.replace('hidden', 'flex');
+    }
+    function closeModal() { document.getElementById('modal').classList.replace('flex', 'hidden'); }
+
+    function saveStu(e) {
+      e.preventDefault();
+      const id = document.getElementById('s-id').value.trim().toUpperCase();
+      if (students.some(x => x.id === id)) return alert('ID දැනටමත් පවතී!');
+      students.push({
+        id,
+        name: document.getElementById('s-name').value.trim(),
+        grade: document.getElementById('s-grade').value.trim(),
+        fee: Number(document.getElementById('s-fee').value),
+        phone: document.getElementById('s-phone').value.trim(),
+        paid: false,
+        today: ''
+      });
+      save(); render(); closeModal();
+    }
+
+    render();
+  </script>
+</body>
+</html>
