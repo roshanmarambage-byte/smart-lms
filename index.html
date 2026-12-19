@@ -10,32 +10,113 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
 
-  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-6 shadow-2xl">
+  <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-5 shadow-2xl">
     <div>
       <h1 class="text-2xl font-extrabold text-yellow-400">ගණිතගෙදර - රොෂාන් මාරඹගේ</h1>
-      <p class="text-xs text-slate-400 mt-1">Smart LMS & Attendance Hub • 077 33 89 479</p>
+      <p class="text-xs text-slate-400 mt-1">Smart LMS & Universal Scanner Hub • 077 33 89 479</p>
     </div>
 
-    <div class="space-y-3">
-      <a href="ganithagedara.html" class="block w-full py-4 px-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-sm transition shadow-lg">
+    <!-- Universal Quick Scanner (Works for ALL 3 Institutes) -->
+    <div class="bg-slate-950 border border-yellow-500/40 rounded-2xl p-4 space-y-3 text-left">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-yellow-400">⚡ ක්ෂණික QR / ID ස්කෑනරය (ආයතන 3 ම)</span>
+        <span class="text-[10px] text-slate-400">GG / APX / RA</span>
+      </div>
+      <div class="flex gap-2">
+        <input id="uni-scan-input" type="text" placeholder="QR Scan හෝ ID (GG001, APX001, RA001)" autofocus onkeydown="if(event.key==='Enter') universalScan()" class="flex-1 bg-slate-900 border border-slate-700 focus:border-yellow-400 rounded-xl px-3.5 py-2.5 text-yellow-300 font-mono text-sm font-bold uppercase focus:outline-none">
+        <button onclick="universalScan()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold px-4 rounded-xl text-xs">SCAN</button>
+      </div>
+      <div id="uni-scan-result" class="text-xs text-slate-400 text-center py-1">ඕනෑම ආයතනයක සිසුවෙකුගේ QR/ID එක ස්කෑන් කරන්න...</div>
+    </div>
+
+    <!-- Institute Navigation Buttons -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <a href="ganithagedara.html" class="py-3.5 px-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs transition shadow-lg">
         🏠 ගණිතගෙදර (වල්ගම)
       </a>
 
-      <a href="apex.html" class="block w-full py-4 px-5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm transition shadow-lg">
+      <a href="apex.html" class="py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition shadow-lg">
         🏛️ APEX (මාතර)
       </a>
 
-      <a href="royal.html" class="block w-full py-4 px-5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm transition shadow-lg">
+      <a href="royal.html" class="py-3.5 px-4 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs transition shadow-lg">
         👑 Royal Academy (රාහුල හන්දිය)
       </a>
 
-      <a href="reports.html" class="block w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition shadow-lg">
-        📊 ආයතනික වාර්තා, කාලසටහන & Backup
+      <a href="reports.html" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shadow-lg">
+        📊 වාර්තා, කාලසටහන & Backup
       </a>
     </div>
 
-    <p class="text-[11px] text-slate-500">ආයතනය තෝරා පන්ති පද්ධතියට පිවිසෙන්න</p>
+    <p class="text-[11px] text-slate-500">වෙන වෙනම පන්ති නාමලේඛන බැලීමට අදාළ ආයතනය තෝරන්න</p>
   </div>
 
+  <script>
+    const STORES = [
+      { key: 'lms_ganithagedara_v1', inst: 'ගණිතගෙදර', color: 'yellow' },
+      { key: 'lms_apex_v1', inst: 'APEX', color: 'blue' },
+      { key: 'lms_royal_v1', inst: 'Royal Academy', color: 'purple' }
+    ];
+
+    function getList(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+    }
+
+    function universalScan() {
+      const input = document.getElementById('uni-scan-input');
+      const code = input.value.trim().toUpperCase();
+      input.value = '';
+      input.focus();
+
+      const out = document.getElementById('uni-scan-result');
+      if (!code) return;
+
+      for (const store of STORES) {
+        const list = getList(store.key);
+        const stu = list.find(s => String(s.id).toUpperCase() === code);
+        if (stu) {
+          const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+          stu.today = time;
+          localStorage.setItem(store.key, JSON.stringify(list));
+
+          out.innerHTML = `
+            <div class="p-3 rounded-xl text-left space-y-2 ${stu.paid ? 'bg-emerald-950/90 border border-emerald-500 text-emerald-200' : 'bg-red-950/90 border border-red-500 text-red-200'}">
+              <div class="flex justify-between items-center">
+                <span class="font-extrabold text-sm text-white">${stu.name} (${stu.id})</span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-[10px] font-bold text-${store.color}-300">${store.inst}</span>
+              </div>
+              <div class="flex justify-between items-center text-[11px]">
+                <span>පැමිණීම: <b>${time}</b></span>
+                <span class="font-bold">${stu.paid ? '✅ PAID' : '⚠️ හිඟ: රු. ' + stu.fee}</span>
+              </div>
+              <div class="flex gap-2 pt-1">
+                ${!stu.paid ? `<button onclick="markUniPaid('${store.key}','${stu.id}')" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-3 py-1 rounded-lg text-[11px]">Pay Now</button>` : ''}
+                <button onclick="sendUniWA('${store.inst}','${stu.name}','${stu.id}',${stu.fee},${stu.paid},'${stu.phone}')" class="bg-blue-500/30 hover:bg-blue-500/50 text-blue-200 font-bold px-3 py-1 rounded-lg text-[11px]">WhatsApp</button>
+              </div>
+            </div>`;
+          return;
+        }
+      }
+
+      out.innerHTML = `<div class="p-2.5 rounded-xl bg-red-950/80 border border-red-500 text-red-200 font-bold">හඳුනා නොගත් ID අංකයකි: ${code} (ආයතන 3හිම ලියාපදිංචි වී නැත)</div>`;
+    }
+
+    function markUniPaid(key, id) {
+      const list = getList(key);
+      const stu = list.find(s => s.id === id);
+      if (stu) {
+        stu.paid = true;
+        localStorage.setItem(key, JSON.stringify(list));
+        document.getElementById('uni-scan-input').value = id;
+        universalScan();
+      }
+    }
+
+    function sendUniWA(inst, name, id, fee, paid, phone) {
+      const num = String(phone || '').split(',')[0].replace(/\D/g, '');
+      const msg = encodeURIComponent(`*${inst} - මාතර*\nසිසුවා: ${name} (${id})\nතත්ත්වය: ${paid ? 'ගාස්තු ගෙවා ඇත (PAID)' : 'හිඟ ගාස්තු: රු. ' + fee}\nරොෂාන් මාරඹගේ (077 33 89 479)`);
+      window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+    }
+  </script>
 </body>
 </html>
