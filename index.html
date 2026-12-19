@@ -3,228 +3,2359 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ගණිතගෙදර - රොෂාන් මාරඹගේ</title>
+    <title>ගණිතගෙදර - Smart LMS & Fee Management (Grades 3 - 13)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QRCode.js for Smart Student ID Cards -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html2canvas & jsPDF for Direct High-Res PNG & Print-Ready PDF Downloads -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Firebase Compat SDKs for Optional Live Cloud Sync & Auth -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
         body {
-            background-color: #0b1120;
-            color: #ffffff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Lock Screen Styling */
-        #lock-screen {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #001f3f 0%, #0b1120 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            padding: 20px;
-        }
-
-        .lock-card {
-            background: #111c33;
-            border: 2px solid #f5c518; /* Gold border */
-            border-radius: 14px;
-            padding: 36px 28px;
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-        }
-
-        .brand-title {
-            color: #f5c518;
-            font-size: 1.4rem;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .lock-subtitle {
-            color: #cbd5e1;
-            font-size: 0.95rem;
-            margin-bottom: 24px;
-        }
-
-        #password-input {
-            width: 100%;
-            padding: 12px 16px;
-            border-radius: 8px;
-            border: 1.5px solid #2563eb;
-            background: #0b1120;
-            color: #ffffff;
-            font-size: 1rem;
-            text-align: center;
-            outline: none;
-            margin-bottom: 14px;
-        }
-
-        #password-input:focus {
-            border-color: #f5c518;
-        }
-
-        .unlock-btn {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: #1d4ed8; /* Royal Blue */
-            color: #ffffff;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-
-        .unlock-btn:hover {
-            background: #2563eb;
-        }
-
-        #error-msg {
-            color: #f87171;
-            font-size: 0.9rem;
-            margin-top: 12px;
-            min-height: 20px;
-        }
-
-        /* Protected Main Content */
-        #protected-content {
-            display: none;
-            width: 100%;
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #0f172a, #020617 65%, #090d16);
+            color: #f8fafc;
             min-height: 100vh;
         }
-
-        .app-header {
-            background: #002366; /* Royal Blue */
-            border-bottom: 3px solid #f5c518;
-            padding: 16px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
         }
-
-        .app-header h1 {
-            color: #f5c518;
-            font-size: 1.25rem;
+        .glass-card-gold {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.14), rgba(15, 23, 42, 0.85));
+            border: 1px solid rgba(250, 204, 21, 0.35);
         }
-
-        .logout-btn {
-            background: #991b1b; /* Deep Red */
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
+        .scanner-laser {
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #facc15, #38bdf8, transparent);
+            box-shadow: 0 0 16px #facc15;
+            animation: scanMove 2.2s infinite ease-in-out;
         }
-
-        .logout-btn:hover {
-            background: #b91c1c;
+        @keyframes scanMove {
+            0%, 100% { transform: translateY(0px); opacity: 0.4; }
+            50% { transform: translateY(52px); opacity: 1; }
         }
-
-        .main-container {
-            max-width: 960px;
-            margin: 40px auto;
-            padding: 0 20px;
-            text-align: center;
+        .pulse-glow {
+            animation: pulseGlow 2.5s infinite;
         }
-
-        .welcome-box {
-            background: #111c33;
-            border: 1px solid #1e3a8a;
-            border-radius: 12px;
-            padding: 32px;
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.35); }
+            50% { box-shadow: 0 0 25px 4px rgba(250, 204, 21, 0.15); }
         }
-
-        .welcome-box h2 {
-            color: #f5c518;
-            margin-bottom: 12px;
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
         }
+        .math-float {
+            animation: floatSlow 6s infinite ease-in-out;
+        }
+        .hero-grid-bg {
+            background-image: radial-gradient(rgba(250, 204, 21, 0.12) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
-<body>
+<body class="antialiased selection:bg-yellow-400 selection:text-slate-950">
 
-    <!-- Lock Screen -->
-    <div id="lock-screen">
-        <div class="lock-card">
-            <div class="brand-title">ගණිතගෙදර - රොෂාන් මාරඹගේ</div>
-            <p class="lock-subtitle">ඇතුළු වීම සඳහා මුරපදය (Password) ඇතුළත් කරන්න</p>
-            
-            <input type="password" id="password-input" placeholder="Password එක මෙහි ටයිප් කරන්න" onkeypress="handleKeyPress(event)">
-            <button class="unlock-btn" onclick="checkPassword()">ඇතුළු වන්න (Unlock)</button>
-            
-            <p id="error-msg"></p>
+    <!-- ==================== ATTRACTIVE WELCOME & LOGIN PORTAL ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950 hero-grid-bg">
+        <!-- Ambient Glowing Orbs -->
+        <div class="fixed -top-32 -left-32 w-96 h-96 bg-yellow-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Floating Mathematical Symbols -->
+        <div class="fixed top-20 left-10 text-yellow-400/15 text-6xl font-black select-none pointer-events-none math-float hidden lg:block">∑ π ∞</div>
+        <div class="fixed bottom-24 left-16 text-blue-400/15 text-5xl font-black select-none pointer-events-none math-float hidden lg:block" style="animation-delay: 2s;">∫ √x Δ</div>
+
+        <!-- Top Navbar on Welcome Page -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-8 py-5 flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-yellow-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 text-2xl font-black shadow-lg shadow-yellow-500/30">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                    <span class="text-lg sm:text-xl font-black tracking-tight text-white">ගණිතගෙදර <span class="text-yellow-400">LMS</span></span>
+                    <span class="block text-[11px] text-slate-400 font-semibold">වල්ගම • මාතර</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="tel:0773389479" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs font-bold text-slate-200 hover:border-yellow-400/50 transition">
+                    <i class="fa-solid fa-phone text-yellow-400"></i> 077 33 89 479
+                </a>
+                <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+                    <i class="fa-solid fa-circle-check mr-1"></i> 2026 / 2027 නව බඳවා ගැනීම්
+                </span>
+            </div>
+        </nav>
+
+        <!-- Main Hero Split Section -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
+
+            <!-- Left Column: Institute Showcase & Value Proposition -->
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-400/15 border border-yellow-400/40 text-yellow-300 text-xs font-extrabold">
+                    <i class="fa-solid fa-award text-yellow-400"></i> 3 ශ්‍රේණියේ සිට 13 ශ්‍රේණිය දක්වා විශිෂ්ටතම ගණිත පන්තිය
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-black text-white leading-[1.18] tracking-tight">
+                    ගණිතයට අලුත් පණක් දෙන <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400">ගණිතගෙදර Smart පන්තිය</span>
+                </h1>
+
+                <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                    ප්‍රාථමික (3-5), සාමාන්‍ය පෙළ (6-11 O/L) සහ උසස් පෙළ (12-13 A/L) සිසුන් වෙනුවෙන් නිර්මාණය වූ නවීන <b>Smart QR පැමිණීමේ පද්ධතිය</b>, ඩිජිටල් නිබන්ධන (PDF Tutes), පාඩම් වීඩියෝ සහ දෙමාපිය සන්නිවේදන මධ්‍යස්ථානය.
+                </p>
+
+                <!-- Lecturer Card -->
+                <div class="glass-card-gold rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 max-w-xl mx-auto lg:mx-0">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center text-slate-950 text-2xl font-black shrink-0 shadow-lg">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-yellow-400">මෙහෙයවීම</div>
+                        <div class="text-lg font-black text-white">රොෂාන් මාරඹගේ</div>
+                        <div class="text-xs text-slate-300">ගණිතගෙදර අධ්‍යාපන ආයතනය • වල්ගම, මාතර</div>
+                    </div>
+                    <div class="sm:ml-auto flex gap-2">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-yellow-400/30 text-yellow-300 text-xs font-black">O/L & A/L</span>
+                    </div>
+                </div>
+
+                <!-- Feature Highlights Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                    <div class="glass-panel rounded-2xl p-3.5 text-center border border-slate-800 hover:border-yellow-400/40 transition">
+                        <i class="fa-solid fa-qrcode text-yellow-400 text-xl mb-1.5"></i>
+                        <div class="text-xs font-black text-white">Smart QR Pass</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">ක්ෂණික පැමිණීම</div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5 text-center border border-slate-800 hover:border-blue-400/40 transition">
+                        <i class="fa-solid fa-file-pdf text-blue-400 text-xl mb-1.5"></i>
+                        <div class="text-xs font-black text-white">PDF නිබන්ධන</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Digital Tute Bank</div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5 text-center border border-slate-800 hover:border-emerald-400/40 transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-xl mb-1.5"></i>
+                        <div class="text-xs font-black text-white">WhatsApp Alerts</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">දෙමාපිය දැනුම්දීම්</div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5 text-center border border-slate-800 hover:border-purple-400/40 transition">
+                        <i class="fa-solid fa-chart-line text-purple-400 text-xl mb-1.5"></i>
+                        <div class="text-xs font-black text-white">විභාග ප්‍රගතිය</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">ලකුණු විශ්ලේෂණය</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Dual Login Box (Admin & Student) -->
+            <div class="lg:col-span-5">
+                <div class="glass-panel w-full max-w-md mx-auto rounded-3xl p-6 sm:p-8 border border-yellow-500/35 relative overflow-hidden shadow-2xl">
+                    <div class="text-center mb-5 relative">
+                        <span class="px-3 py-1 rounded-full bg-yellow-400/15 text-yellow-300 text-[11px] font-extrabold">SMART PORTAL ACCESS</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mt-2">පද්ධතියට පිවිසෙන්න</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">ඔබගේ ගිණුම් වර්ගය තෝරා පිවිසෙන්න</p>
+                    </div>
+
+                    <!-- Role Switcher on Login Screen -->
+                    <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-900/95 border border-slate-800 mb-5">
+                        <button type="button" id="role-btn-admin" onclick="switchLoginRole('ADMIN')" class="py-2.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs transition cursor-pointer shadow">
+                            <i class="fa-solid fa-user-shield mr-1"></i> ගුරු පාලක (Admin)
+                        </button>
+                        <button type="button" id="role-btn-student" onclick="switchLoginRole('STUDENT')" class="py-2.5 rounded-xl text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer">
+                            <i class="fa-solid fa-user-graduate mr-1"></i> සිසු පිවිසුම (Student)
+                        </button>
+                    </div>
+
+                    <!-- STUDENT PORTAL LOGIN FORM -->
+                    <div id="student-login-box" class="hidden space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs leading-relaxed">
+                            <i class="fa-solid fa-circle-info mr-1 text-yellow-400"></i> ඔබගේ Smart ID කාඩ්පතේ ඇති <b>ID අංකය</b> (උදා: <code class="text-yellow-300 font-bold">STU001</code>) ඇතුළත් කර පාඩම් නිබන්ධන (PDF), වීඩියෝ සහ විභාග ලකුණු බලන්න.
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">සිසු ID අංකය (Student ID)</label>
+                            <input type="text" id="student-portal-id-input" placeholder="STU001" onkeydown="if(event.key==='Enter') handleStudentPortalLogin()" class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-center text-xl font-mono font-black uppercase tracking-widest text-yellow-400 focus:outline-none focus:border-yellow-400">
+                        </div>
+                        <button onclick="handleStudentPortalLogin()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-graduation-cap"></i> සිසු ගිණුමට පිවිසෙන්න (Open Student LMS)
+                        </button>
+                    </div>
+
+                    <div id="admin-login-wrapper">
+                        <!-- Firebase Live Auth Form -->
+                        <form id="firebase-login-form" onsubmit="handleFirebaseLogin(event)" class="hidden space-y-4">
+                            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>Live Cloud Security සක්‍රීයයි. Admin Email සහ Password ඇතුළත් කරන්න.</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Admin Email ලිපිනය</label>
+                                <input type="email" id="fb-email" required placeholder="admin@ganithagedara.lk" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-yellow-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">මුරපදය (Password)</label>
+                                <input type="password" id="fb-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-yellow-400">
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black text-sm shadow-lg shadow-yellow-500/20 transition cursor-pointer">
+                                <i class="fa-solid fa-lock-open mr-1"></i> ආරක්ෂිතව පිවිසෙන්න (Secure Login)
+                            </button>
+                        </form>
+
+                        <!-- Local / Demo Mode Login Form -->
+                        <div id="demo-login-box" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">පන්ති පාලක මුරපදය (Default PIN: 1234)</label>
+                                <div class="relative">
+                                    <input type="password" id="demo-pin-input" value="1234" onkeydown="if(event.key==='Enter') handleDemoLogin()" class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-center text-xl font-black tracking-[0.4em] text-yellow-400 focus:outline-none focus:border-yellow-400">
+                                </div>
+                            </div>
+                            <button onclick="handleDemoLogin()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black text-sm shadow-lg shadow-yellow-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-to-bracket"></i> පද්ධතියට පිවිසෙන්න (Enter Dashboard)
+                            </button>
+                            <div class="pt-2.5 border-t border-slate-800 text-center">
+                                <button onclick="handleDemoLogin(); setTimeout(()=>switchMainTab('tab-security'), 150);" class="text-xs text-blue-400 hover:text-blue-300 font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Google Firebase Live Cloud සම්බන්ධ කරන්න
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Main Website Content (Unlocks after password) -->
-    <div id="protected-content">
-        <header class="app-header">
-            <h1>ගණිතගෙදර - රොෂාන් මාරඹගේ</h1>
-            <button class="logout-btn" onclick="logout()">පිටවන්න (Lock)</button>
+    <!-- ==================== STUDENT PORTAL VIEW (LMS FOR STUDENTS) ==================== -->
+    <div id="student-portal-container" class="hidden max-w-5xl mx-auto px-4 py-6 space-y-6">
+        <header class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-blue-500/30">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl font-black shadow-lg">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                    <h1 id="sp-student-name" class="text-xl font-black text-white">සිසුවාගේ නම</h1>
+                    <p id="sp-student-meta" class="text-xs text-blue-300 font-bold">STU001 • 11 ශ්‍රේණිය • ගණිතගෙදර - වල්ගම</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="sp-fee-badge" class="px-3 py-1.5 rounded-xl text-xs font-black"></span>
+                <button onclick="logoutStudentPortal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> පිටවන්න
+                </button>
+            </div>
         </header>
 
-        <main class="main-container">
-            <div class="welcome-box">
-                <h2>ආයුබෝවන්! ගණිතගෙදර</h2>
-                <p>ඔබගේ ආරක්ෂිත වෙබ් අඩවියේ අන්තර්ගතය (Buttons, Links, PDFs, හෝ LMS කොටස්) මෙම <code>welcome-box</code> කොටස තුළට එකතු කරන්න.</p>
+        <!-- Fee-Gated Alert Banner if Unpaid -->
+        <div id="sp-locked-banner" class="hidden rounded-2xl p-4 bg-red-950/80 border border-red-500/60 text-red-200 text-xs flex items-center gap-3">
+            <i class="fa-solid fa-lock text-red-400 text-xl"></i>
+            <div>
+                <div class="font-black text-sm text-white">මෙම මාසයේ නිබන්ධන (PDF Tutes) සහ පාඩම් වීඩියෝ අගුළු දමා ඇත!</div>
+                <p class="mt-0.5">පන්ති ගාස්තු ගෙවා ඇති සිසුන්ට පමණක් මෙම මාසයේ අධ්‍යයන ද්‍රව්‍ය විවෘත වේ. කරුණාකර පන්ති ගාස්තු පියවන්න.</p>
             </div>
-        </main>
+        </div>
+
+        <!-- Study Materials (PDFs & Videos) -->
+        <section class="glass-panel rounded-3xl p-6 space-y-4">
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-book-open-reader text-yellow-400"></i> පාඩම් නිබන්ධන (PDF Tutes) & වීඩියෝ පාඩම්
+            </h2>
+            <div id="sp-materials-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Student Exam Marks & Progress Bar Visual -->
+        <section class="glass-panel rounded-3xl p-6 space-y-4">
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-emerald-400"></i> වාර විභාග සහ පරීක්ෂණ ලකුණු ප්‍රගතිය
+            </h2>
+            <div id="sp-marks-list" class="space-y-3"></div>
+        </section>
     </div>
 
-    <script>
-        // ඔබට අවශ්‍ය Password එක මෙතැනින් වෙනස් කරගන්න:
-        const CORRECT_PASSWORD = "1234";
+    <!-- ==================== MAIN APPLICATION ==================== -->
+    <div id="app-container" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
 
-        // කලින් Unlock කර ඇත්නම් කෙලින්ම වෙබ් අඩවිය පෙන්වයි
-        window.onload = function () {
-            if (sessionStorage.getItem("gg_unlocked") === "true") {
-                showContent();
-            }
+        <!-- TOP HEADER BAR -->
+        <header class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-slate-700/60">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-yellow-400 via-amber-500 to-orange-500 flex items-center justify-center text-slate-950 text-2xl sm:text-3xl font-black shadow-lg shadow-amber-500/20 shrink-0">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">ගණිතගෙදර <span class="text-yellow-400">Smart LMS</span></h1>
+                        <span id="cloud-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                            <i class="fa-solid fa-hard-drive mr-1"></i> Local Storage Mode
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">වල්ගම, මාතර • රොෂාන් මාරඹගේ (077 33 89 479) • 3 - 13 ශ්‍රේණි</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Month Selector -->
+                <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3 py-2 rounded-xl">
+                    <i class="fa-regular fa-calendar text-yellow-400 text-sm"></i>
+                    <select id="active-month-select" onchange="changeActiveMonth(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer">
+                        <option value="2026-10" class="bg-slate-900">2026 ඔක්තෝබර් (Oct)</option>
+                        <option value="2026-11" class="bg-slate-900">2026 නොවැම්බර් (Nov)</option>
+                        <option value="2026-12" selected class="bg-slate-900">2026 දෙසැම්බර් (Dec)</option>
+                        <option value="2027-01" class="bg-slate-900">2027 ජනවාරි (Jan)</option>
+                    </select>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="toggleSound()" id="btn-sound" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-400 transition flex items-center gap-1.5 cursor-pointer" title="හඬ සංඥා">
+                    <i class="fa-solid fa-volume-high"></i> <span class="hidden sm:inline">Sound ON</span>
+                </button>
+
+                <!-- Preview Student Portal Button -->
+                <button onclick="openStudentPortalPreview()" class="px-3.5 py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-xs font-bold text-blue-300 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-user-graduate"></i> <span class="hidden sm:inline">Student Portal</span>
+                </button>
+
+                <!-- Bulk QR Generator Button -->
+                <button onclick="openBulkQrModal()" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-xs font-bold text-purple-300 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Bulk QR Cards</span>
+                </button>
+
+                <!-- Add Student Button -->
+                <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-yellow-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i> නව සිසුවෙක්
+                </button>
+
+                <!-- Lock Screen -->
+                <button onclick="logoutSystem()" class="p-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 transition cursor-pointer" title="පද්ධතිය අගුළු දමන්න">
+                    <i class="fa-solid fa-lock"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- TOP KPI SUMMARY CARDS -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-blue-400">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+                    <span>මුළු සිසුන් (3-13 ශ්‍රේණි)</span>
+                    <i class="fa-solid fa-users text-blue-400 text-base"></i>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="stat-total-students" class="text-2xl sm:text-3xl font-black text-white">0</span>
+                    <span id="stat-freecard-count" class="text-[11px] font-bold text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-full">Free: 0</span>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-emerald-400">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+                    <span>අද පැමිණීම (Today)</span>
+                    <i class="fa-solid fa-qrcode text-emerald-400 text-base"></i>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="stat-today-attendance" class="text-2xl sm:text-3xl font-black text-emerald-400">0</span>
+                    <span class="text-xs text-slate-400">දෙනෙක් පැමිණ ඇත</span>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-yellow-400">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+                    <span>මෙම මස එකතු වූ ගාස්තු</span>
+                    <i class="fa-solid fa-sack-dollar text-yellow-400 text-base"></i>
+                </div>
+                <div class="mt-2">
+                    <span id="stat-collected-fee" class="text-xl sm:text-2xl font-black text-yellow-400">රු. 0</span>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-red-500">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+                    <span>මුළු හිඟ ගාස්තු (Arrears)</span>
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 text-base"></i>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span id="stat-pending-fee" class="text-xl sm:text-2xl font-black text-red-400">රු. 0</span>
+                    <span id="stat-unpaid-students" class="text-[11px] font-bold text-red-300 bg-red-500/20 px-2 py-0.5 rounded-full">0 දෙනෙක්</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE SCANNER STATION & INSTANT FEE RESULT -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Scanner Input & Auto-WhatsApp Controls -->
+            <div class="lg:col-span-5 glass-card-gold rounded-3xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden pulse-glow">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 text-xs font-extrabold">
+                            <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span> LIVE SCANNER STATION
+                        </span>
+                        <span class="text-[11px] text-slate-300 font-semibold">QR / Barcode / ID</span>
+                    </div>
+
+                    <h2 class="text-lg sm:text-xl font-black text-white">සිසුවාගේ කාඩ්පත ස්කෑන් කරන්න</h2>
+                    <p class="text-xs text-slate-300 mt-1">USB Scanner මගින් ස්කෑන් කරන්න හෝ ID අංකය ඇතුළත් කර Enter ඔබන්න.</p>
+
+                    <!-- Scanner Input Box -->
+                    <div class="mt-4 relative rounded-2xl bg-slate-950/90 border-2 border-yellow-400/60 p-3 overflow-hidden">
+                        <div class="scanner-laser w-full absolute left-0 top-1 pointer-events-none"></div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-barcode text-yellow-400 text-xl ml-1"></i>
+                            <input type="text" id="scanner-input" placeholder="උදා: STU001, STU002..." onkeydown="if(event.key==='Enter') processScan()" class="w-full bg-transparent text-white font-mono text-lg font-black uppercase tracking-wider focus:outline-none px-2">
+                            <button onclick="processScan()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs transition shrink-0 cursor-pointer">
+                                SCAN
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scan Mode (Check-In vs Check-Out) -->
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        <button id="mode-checkin-btn" onclick="setScanMode('IN')" class="py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-300 text-xs font-black transition cursor-pointer">
+                            <i class="fa-solid fa-right-to-bracket mr-1"></i> පැමිණීම (Check-In)
+                        </button>
+                        <button id="mode-checkout-btn" onclick="setScanMode('OUT')" class="py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> පිටවීම (Check-Out)
+                        </button>
+                    </div>
+
+                    <!-- Quick Test Demo Buttons -->
+                    <div class="mt-3">
+                        <span class="text-[11px] text-slate-400 block mb-1.5">ක්ෂණික පරීක්ෂාව (Quick Demo Scan):</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="quickScan('STU001')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold cursor-pointer">STU001 (Paid)</button>
+                            <button onclick="quickScan('STU002')" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-300 text-[11px] font-bold cursor-pointer">STU002 (Unpaid)</button>
+                            <button onclick="quickScan('STU003')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[11px] font-bold cursor-pointer">STU003 (පෙර හිඟ)</button>
+                            <button onclick="quickScan('STU005')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-300 text-[11px] font-bold cursor-pointer">STU005 (Free Card)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto WhatsApp After 2nd Week Rule Box -->
+                <div class="mt-5 pt-4 border-t border-yellow-500/20 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i> 2වැනි සතියෙන් පසු Auto-WhatsApp
+                        </span>
+                        <button id="btn-auto-wa" onclick="toggleAutoWhatsApp()" class="px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-300 text-[11px] font-extrabold cursor-pointer">
+                            ON (සක්‍රීයයි)
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-300 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                        <span>දින කාලසීමාව:</span>
+                        <select id="deadline-sim-select" onchange="deadlineSimMode=this.value" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-yellow-300 font-bold focus:outline-none cursor-pointer">
+                            <option value="AUTO">සැබෑ දිනය අනුව (Auto Date)</option>
+                            <option value="AFTER_2ND" selected>2වැනි සතිය පසුවී ඇත (Test Trigger)</option>
+                            <option value="BEFORE_2ND">2වැනි සතියට පෙර (No Auto-WA)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-300 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                        <span>ප්‍රමාද පරීක්ෂාව (Late Alert):</span>
+                        <select id="late-sim-select" onchange="lateSimMode=this.value" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold focus:outline-none cursor-pointer">
+                            <option value="TIMETABLE">කාලසටහන අනුව (Timetable)</option>
+                            <option value="FORCE_LATE">ප්‍රමාද වී ඇත (Test Late Alert)</option>
+                            <option value="ON_TIME" selected>නියමිත වේලාවට (On Time)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Instant Scan Result Display Card -->
+            <div id="scan-result-panel" class="lg:col-span-7 glass-panel rounded-3xl p-6 flex flex-col items-center justify-center text-center min-h-[270px] border border-slate-700/60 transition-all duration-300">
+                <div class="w-20 h-20 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 text-3xl mb-3">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-200">ස්කෑන් කිරීමට සූදානම් (Ready to Scan)</h3>
+                <p class="text-xs text-slate-400 max-w-md mt-1">සිසුවා පන්තියට ඇතුළු වන විට කාඩ්පත ස්කෑන් කළ සැණින් දෛනික පැමිණීම සටහන් වී ගාස්තු තත්ත්වය මෙහි විශාලව දිස්වේ.</p>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchMainTab('tab-students')" id="btn-tab-students" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-users-rectangle"></i> සිසු නාමලේඛනය
+                </button>
+                <button onclick="switchMainTab('tab-weekly')" id="btn-tab-weekly" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-calendar-check"></i> සතිපතා පැමිණීම්
+                </button>
+                <button onclick="switchMainTab('tab-daily-log')" id="btn-tab-daily-log" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-clock-rotate-left"></i> අද පැමිණීම් & පිටවීම්
+                </button>
+                <button onclick="switchMainTab('tab-lms-content')" id="btn-tab-lms-content" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-book-open"></i> නිබන්ධන (PDF) & වීඩියෝ
+                </button>
+                <button onclick="switchMainTab('tab-exams')" id="btn-tab-exams" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-award"></i> විභාග ලකුණු & ප්‍රගතිය
+                </button>
+                <button onclick="switchMainTab('tab-finance')" id="btn-tab-finance" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-chart-pie"></i> ආදායම්/වියදම් & කාලසටහන
+                </button>
+                <button onclick="switchMainTab('tab-security')" id="btn-tab-security" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-shield-halved"></i> Cloud & Backup
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: STUDENTS & FEE MANAGEMENT TABLE -->
+        <section id="tab-students" class="tab-panel glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-white">සිසු නාමලේඛනය සහ මාසික පන්ති ගාස්තු</h2>
+                    <p class="text-xs text-slate-400">සෑම මසකම 2වැනි සතියට පෙර ගාස්තු ගෙවිය යුතුය • පසුගිය හිඟ ස්වයංක්‍රීයව ගණනය වේ</p>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-3"></i>
+                        <input type="text" id="search-student" oninput="renderStudentsTable()" placeholder="නම හෝ ID සොයන්න..." class="pl-8 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-yellow-400">
+                    </div>
+
+                    <select id="filter-grade" onchange="renderStudentsTable()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none cursor-pointer">
+                        <option value="ALL">සියලුම ශ්‍රේණි (3-13)</option>
+                        <option value="3">3 ශ්‍රේණිය</option>
+                        <option value="4">4 ශ්‍රේණිය</option>
+                        <option value="5">5 ශ්‍රේණිය</option>
+                        <option value="6">6 ශ්‍රේණිය</option>
+                        <option value="7">7 ශ්‍රේණිය</option>
+                        <option value="8">8 ශ්‍රේණිය</option>
+                        <option value="9">9 ශ්‍රේණිය</option>
+                        <option value="10">10 ශ්‍රේණිය</option>
+                        <option value="11">11 ශ්‍රේණිය (O/L)</option>
+                        <option value="12">12 ශ්‍රේණිය (A/L)</option>
+                        <option value="13">13 ශ්‍රේණිය (A/L)</option>
+                    </select>
+
+                    <select id="filter-fee-status" onchange="renderStudentsTable()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none cursor-pointer">
+                        <option value="ALL">සියලු ගාස්තු තත්ත්ව</option>
+                        <option value="PAID">ගෙවා ඇත (Paid)</option>
+                        <option value="UNPAID">හිඟ ඇත (Unpaid / Arrears)</option>
+                        <option value="FREECARD">Free Card සිසුන්</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-300 text-[11px] uppercase tracking-wider border-b border-slate-800">
+                            <th class="py-3.5 px-4">ID</th>
+                            <th class="py-3.5 px-4">සිසුවාගේ නම</th>
+                            <th class="py-3.5 px-4">ශ්‍රේණිය</th>
+                            <th class="py-3.5 px-4">මාසික ගාස්තුව</th>
+                            <th class="py-3.5 px-4">ගාස්තු තත්ත්වය & හිඟ</th>
+                            <th class="py-3.5 px-4">අද පැමිණීම</th>
+                            <th class="py-3.5 px-4 text-right">ක්‍රියාමාර්ග (Actions)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 2: WEEKLY ATTENDANCE HISTORY GRID -->
+        <section id="tab-weekly" class="tab-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-white">සතිපතා පන්ති පැමිණීමේ වගුව (Weeks 1 - 5)</h2>
+                    <p class="text-xs text-slate-400">ස්කෑන් කළ විට ස්වයංක්‍රීයව සලකුණු වේ • අවශ්‍ය නම් කොටුව මත ක්ලික් කර වෙනස් කළ හැකියි</p>
+                </div>
+                <button onclick="exportWeeklyAttendanceCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition flex items-center gap-2 cursor-pointer self-start">
+                    <i class="fa-solid fa-file-excel"></i> සතිපතා වාර්තාව බාගන්න (CSV)
+                </button>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-300 text-[11px] uppercase tracking-wider border-b border-slate-800">
+                            <th class="py-3.5 px-4">ID</th>
+                            <th class="py-3.5 px-4">සිසුවාගේ නම</th>
+                            <th class="py-3.5 px-4">ශ්‍රේණිය</th>
+                            <th class="py-3.5 px-3 text-center">සතිය 1</th>
+                            <th class="py-3.5 px-3 text-center">සතිය 2</th>
+                            <th class="py-3.5 px-3 text-center">සතිය 3</th>
+                            <th class="py-3.5 px-3 text-center">සතිය 4</th>
+                            <th class="py-3.5 px-3 text-center">සතිය 5</th>
+                            <th class="py-3.5 px-4 text-center">මුළු දින</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weekly-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 2.5: TODAY'S DAILY SCAN & ATTENDANCE LOG -->
+        <section id="tab-daily-log" class="tab-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> අද දින ස්කෑන් වූ පැමිණීම් වාර්තාව (Today's Live Attendance Log)
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">පන්තියට පැමිණ කාඩ්පත ස්කෑන් කළ සිසුන් සහ ඇතුළු වූ නිශ්චිත වේලාවන් මෙහි සටහන් වේ</p>
+                </div>
+                <button onclick="exportTodayAttendanceCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition flex items-center gap-2 cursor-pointer self-start">
+                    <i class="fa-solid fa-file-excel"></i> අද පැමිණීම බාගත කරන්න (CSV)
+                </button>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-300 text-[11px] uppercase tracking-wider border-b border-slate-800">
+                            <th class="py-3.5 px-4">පැමිණි වේලාව (In)</th>
+                            <th class="py-3.5 px-4">පිටවූ වේලාව (Out)</th>
+                            <th class="py-3.5 px-4">ID</th>
+                            <th class="py-3.5 px-4">සිසුවාගේ නම</th>
+                            <th class="py-3.5 px-4">ශ්‍රේණිය</th>
+                            <th class="py-3.5 px-4">ගාස්තු තත්ත්වය</th>
+                        </tr>
+                    </thead>
+                    <tbody id="daily-log-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: LMS STUDY MATERIALS (FEE-GATED PDFs & VIDEOS) -->
+        <section id="tab-lms-content" class="tab-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-white">පාඩම් නිබන්ධන (PDF Tutes) සහ පාඩම් වීඩියෝ කළමනාකරණය</h2>
+                    <p class="text-xs text-slate-400">ගාස්තු ගෙවා ඇති සිසුන්ට පමණක් (Fee-Gated) මෙම නිබන්ධන Student Portal තුළ විවෘත වේ</p>
+                </div>
+            </div>
+
+            <!-- Add New Material Form -->
+            <form onsubmit="addStudyMaterial(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <select id="mat-grade" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                    <option value="ALL">සියලු ශ්‍රේණි (All)</option>
+                    <option value="3">3 ශ්‍රේණිය</option><option value="4">4 ශ්‍රේණිය</option><option value="5">5 ශ්‍රේණිය</option>
+                    <option value="6">6 ශ්‍රේණිය</option><option value="7">7 ශ්‍රේණිය</option><option value="8">8 ශ්‍රේණිය</option>
+                    <option value="9">9 ශ්‍රේණිය</option><option value="10">10 ශ්‍රේණිය</option>
+                    <option value="11" selected>11 ශ්‍රේණිය (O/L)</option>
+                    <option value="12">12 ශ්‍රේණිය (A/L)</option><option value="13">13 ශ්‍රේණිය (A/L)</option>
+                </select>
+                <select id="mat-type" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-yellow-400">
+                    <option value="PDF">PDF නිබන්ධනය (Tute)</option>
+                    <option value="PAPER">Past Paper / ප්‍රශ්න පත්‍රය</option>
+                    <option value="VIDEO">YouTube පාඩම් වීඩියෝව</option>
+                </select>
+                <input type="text" id="mat-title" required placeholder="පාඩමේ මාතෘකාව (උදා: වර්ගජ සමීකරණ)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                <input type="url" id="mat-url" required placeholder="Google Drive / YouTube Link" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-blue-300">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs cursor-pointer">
+                    <i class="fa-solid fa-plus mr-1"></i> නිබන්ධනය එක් කරන්න
+                </button>
+            </form>
+
+            <div id="admin-materials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB: EXAM MARKS & PROGRESS ANALYTICS -->
+        <section id="tab-exams" class="tab-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+            <div>
+                <h2 class="text-lg sm:text-xl font-black text-white">වාර විභාග සහ සතිපතා පරීක්ෂණ ලකුණු (Exam Marks & WhatsApp Report)</h2>
+                <p class="text-xs text-slate-400">සිසුන්ගේ විභාග ලකුණු ඇතුළත් කර ප්‍රගති ප්‍රස්ථාරය බලන්න සහ දෙමාපියන්ට WhatsApp හරහා යවන්න</p>
+            </div>
+
+            <form onsubmit="addExamMark(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <select id="exam-stu-select" required class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white"></select>
+                <input type="text" id="exam-name" required placeholder="පරීක්ෂණය (උදා: 1 වාර පරීක්ෂණය)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white sm:col-span-2">
+                <input type="number" id="exam-score" min="0" max="100" required placeholder="ලකුණු (0 - 100)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-400">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
+                    <i class="fa-solid fa-check mr-1"></i> ලකුණු සුරකින්න
+                </button>
+            </form>
+
+            <div id="exam-marks-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- TAB: INCOME VS EXPENSE & CLASS TIMETABLE -->
+        <section id="tab-finance" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 7 Cols: Income vs Expense Net Profit -->
+            <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-4">
+                <h2 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-yellow-400"></i> මාසික ආදායම් සහ වියදම් වාර්තාව (Net Profit)
+                </h2>
+
+                <!-- Visual Income vs Expense Summary -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-500/40">
+                        <div class="text-[11px] text-emerald-300 font-bold">මුළු ගාස්තු ආදායම</div>
+                        <div id="fin-income" class="text-lg font-black text-emerald-400 mt-1">රු. 0</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-red-950/60 border border-red-500/40">
+                        <div class="text-[11px] text-red-300 font-bold">මුළු වියදම් (Expenses)</div>
+                        <div id="fin-expense" class="text-lg font-black text-red-400 mt-1">රු. 0</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-yellow-950/60 border border-yellow-500/40">
+                        <div class="text-[11px] text-yellow-300 font-bold">ශුද්ධ ලාභය (Net Profit)</div>
+                        <div id="fin-profit" class="text-lg font-black text-yellow-400 mt-1">රු. 0</div>
+                    </div>
+                </div>
+
+                <!-- Visual Comparison Bar -->
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span class="text-emerald-400">ආදායම (Income)</span>
+                        <span class="text-red-400">වියදම් (Expenses)</span>
+                    </div>
+                    <div class="w-full h-4 rounded-full bg-slate-800 overflow-hidden flex">
+                        <div id="fin-bar-income" class="bg-emerald-500 h-full transition-all duration-500" style="width: 80%"></div>
+                        <div id="fin-bar-expense" class="bg-red-500 h-full transition-all duration-500" style="width: 20%"></div>
+                    </div>
+                </div>
+
+                <!-- Add Expense Form -->
+                <form onsubmit="addExpenseItem(event)" class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="exp-desc" required placeholder="වියදම් විස්තරය (උදා: Tute මුද්‍රණ වියදම්)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <input type="number" id="exp-amount" required placeholder="මුදල (රු.)" class="w-full sm:w-32 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-red-300">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white font-black text-xs cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> වියදම එක් කරන්න
+                    </button>
+                </form>
+
+                <div id="expense-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+
+            <!-- Right 5 Cols: Class Timetable & Late Arrival Settings -->
+            <div class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4">
+                <h2 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-blue-400"></i> පන්ති කාලසටහන (Class Timetable)
+                </h2>
+                <p class="text-xs text-slate-400">එක් එක් ශ්‍රේණියේ පන්ති ආරම්භ වන වේලාව අනුව ප්‍රමාද පැමිණීම් (Late Arrival) හඳුනාගනී.</p>
+
+                <form onsubmit="saveTimetableEntry(event)" class="grid grid-cols-3 gap-2">
+                    <select id="tt-grade" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                        <option value="3">3 ශ්‍රේණිය</option><option value="4">4 ශ්‍රේණිය</option><option value="5">5 ශ්‍රේණිය</option>
+                        <option value="6">6 ශ්‍රේණිය</option><option value="7">7 ශ්‍රේණිය</option><option value="8">8 ශ්‍රේණිය</option>
+                        <option value="9">9 ශ්‍රේණිය</option><option value="10">10 ශ්‍රේණිය</option>
+                        <option value="11" selected>11 ශ්‍රේණිය</option>
+                        <option value="12">12 ශ්‍රේණිය</option><option value="13">13 ශ්‍රේණිය</option>
+                    </select>
+                    <input type="text" id="tt-day-time" required placeholder="සෙනසුරාදා 08:30 AM" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <button type="submit" class="px-3 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-black text-xs cursor-pointer">සුරකින්න</button>
+                </form>
+
+                <div id="timetable-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SECURITY, CLOUD SYNC & BACKUP -->
+        <section id="tab-security" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Firebase Cloud Config Card -->
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-cloud"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Google Firebase Live Cloud Sync (100% Free)</h3>
+                        <p class="text-xs text-slate-400">දුරකථනයෙන් සහ පරිගණකයෙන් සජීවීව දත්ත බැලීමට Firebase Config යොදන්න</p>
+                    </div>
+                </div>
+
+                <textarea id="firebase-config-input" rows="6" placeholder='{"apiKey": "AIzaSy...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-emerald-300 focus:outline-none focus:border-yellow-400"></textarea>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="saveAndConnectFirebase()" class="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-plug-circle-check mr-1"></i> Cloud සම්බන්ධ කරන්න (Connect)
+                    </button>
+                    <button onclick="copyFirestoreRules()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition cursor-pointer">
+                        <i class="fa-solid fa-copy mr-1"></i> Security Rules පිටපත් කරන්න
+                    </button>
+                </div>
+            </div>
+
+            <!-- Local Backup & Export Card -->
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">දත්ත ආරක්ෂාව සහ සම්පූර්ණ Backup</h3>
+                        <p class="text-xs text-slate-400">සෑම සතියකම සම්පූර්ණ දත්ත පිටපතක් (JSON / Excel) බාගත කර තබාගන්න</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <button onclick="exportFullJSONBackup()" class="p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
+                        <i class="fa-solid fa-download text-yellow-400 text-xl mb-2"></i>
+                        <div class="font-black text-sm text-white">Full JSON Backup</div>
+                        <div class="text-[11px] text-slate-400">සම්පූර්ණ පද්ධති දත්ත සුරකින්න</div>
+                    </button>
+
+                    <label class="p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
+                        <i class="fa-solid fa-upload text-blue-400 text-xl mb-2"></i>
+                        <div class="font-black text-sm text-white">Restore Backup</div>
+                        <div class="text-[11px] text-slate-400">පෙර සුරැකි JSON ගොනුවක් එක් කරන්න</div>
+                        <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden">
+                    </label>
+
+                    <button onclick="exportAllStudentsCSV()" class="p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer sm:col-span-2">
+                        <i class="fa-solid fa-file-csv text-emerald-400 text-xl mb-1"></i>
+                        <div class="font-black text-sm text-white">සියලුම සිසුන්ගේ ගාස්තු වාර්තාව (Excel / CSV)</div>
+                        <div class="text-[11px] text-slate-400">3 සිට 13 ශ්‍රේණිය දක්වා සියලු ගිණුම් විස්තර බාගත කරන්න</div>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== ADD / EDIT STUDENT MODAL ==================== -->
+    <div id="student-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 border border-slate-700 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="modal-title" class="text-lg font-black text-white">නව සිසුවෙකු ඇතුළත් කිරීම</h3>
+                <button onclick="closeStudentModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form onsubmit="saveStudentForm(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-mode-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">සිසු ID අංකය</label>
+                        <input type="text" id="stu-id" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-yellow-400 font-mono font-bold text-sm uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">ශ්‍රේණිය (3 - 13)</label>
+                        <select id="stu-grade" onchange="autoSetFeeByGrade(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-sm">
+                            <option value="3">3 ශ්‍රේණිය</option>
+                            <option value="4">4 ශ්‍රේණිය</option>
+                            <option value="5">5 ශ්‍රේණිය</option>
+                            <option value="6">6 ශ්‍රේණිය</option>
+                            <option value="7">7 ශ්‍රේණිය</option>
+                            <option value="8">8 ශ්‍රේණිය</option>
+                            <option value="9">9 ශ්‍රේණිය</option>
+                            <option value="10">10 ශ්‍රේණිය</option>
+                            <option value="11" selected>11 ශ්‍රේණිය (O/L)</option>
+                            <option value="12">12 ශ්‍රේණිය (A/L)</option>
+                            <option value="13">13 ශ්‍රේණිය (A/L)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">සිසුවාගේ සම්පූර්ණ නම</label>
+                    <input type="text" id="stu-name" required placeholder="උදා: කවිඳු සංකල්ප" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">දෙමාපිය WhatsApp අංක (එකක් හෝ කිහිපයක්)</label>
+                        <input type="text" id="stu-phone" required placeholder="94771234567, 94712345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm">
+                        <span class="text-[10px] text-slate-400 mt-0.5 block">අංක කිහිපයක් ඇත්නම් කොමාවකින් (,) වෙන් කරන්න.</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">මාසික ගාස්තුව (රු.)</label>
+                        <input type="number" id="stu-fee" required value="2000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-emerald-400 font-bold text-sm">
+                    </div>
+                </div>
+
+                <!-- Free Card Checkbox -->
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-indigo-500/15 border border-indigo-400/40 cursor-pointer">
+                    <input type="checkbox" id="stu-freecard" onchange="toggleFreeCardInput(this.checked)" class="w-4 h-4 accent-indigo-500">
+                    <div>
+                        <div class="text-xs font-extrabold text-indigo-300">Free Card සිසුවෙකු ලෙස ලකුණු කරන්න (නොමිලේ)</div>
+                        <div class="text-[11px] text-slate-400">පන්ති ගාස්තු අය නොකෙරේ; Auto-WhatsApp මතක් කිරීම් නොයවයි.</div>
+                    </div>
+                </label>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer">අවලංගු කරන්න</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> දත්ත සුරකින්න (Save)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SMART PVC ID CARD MODAL ==================== -->
+    <div id="idcard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-slate-700 space-y-5 text-center">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-black text-white">Smart PVC Student ID Card</h3>
+                <button onclick="closeIdCardModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Printable PVC Card Design -->
+            <div id="printable-id-area" class="mx-auto w-[340px] rounded-2xl overflow-hidden shadow-2xl border-2 border-yellow-400 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-950 text-left relative">
+                <div class="bg-gradient-to-r from-yellow-400 to-amber-500 px-4 py-2.5 flex items-center justify-between">
+                    <div>
+                        <div class="text-slate-950 font-black text-sm leading-tight">ගණිතගෙදර - වල්ගම</div>
+                        <div class="text-slate-900 font-bold text-[10px]">රොෂාන් මාරඹගේ • 077 33 89 479</div>
+                    </div>
+                    <i class="fa-solid fa-square-root-variable text-slate-950 text-xl"></i>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <span id="card-stu-id" class="px-2 py-0.5 rounded bg-yellow-400/20 border border-yellow-400/50 text-yellow-300 font-mono font-black text-xs">STU001</span>
+                        <h4 id="card-stu-name" class="text-white font-black text-base leading-snug pt-1">සිසුවාගේ නම</h4>
+                        <p id="card-stu-grade" class="text-blue-300 font-bold text-xs">11 ශ්‍රේණිය (O/L)</p>
+                        <p class="text-[10px] text-slate-400 pt-1">SMART ATTENDANCE PASS</p>
+                    </div>
+                    <div id="card-qr-box" class="bg-white p-2 rounded-xl shrink-0"></div>
+                </div>
+                <div class="bg-slate-950/90 px-4 py-1.5 text-[9px] text-slate-400 flex justify-between border-t border-slate-800">
+                    <span>සෑම මසකම 2වැනි සතියට පෙර ගාස්තු ගෙවන්න</span>
+                    <span class="text-yellow-400 font-bold">MATARA</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5">
+                <button id="btn-dl-single-png" onclick="downloadSingleCardPNG()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-image"></i> PNG පින්තූරයක් ලෙස බාගන්න (Download PNG)
+                </button>
+                <button id="btn-dl-single-pdf" onclick="downloadSingleCardPDF()" class="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-file-pdf"></i> PDF ලෙස බාගන්න (Download PDF)
+                </button>
+                <button onclick="closeIdCardModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer">වසන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BULK PRE-PRINTED QR CARD GENERATOR MODAL ==================== -->
+    <div id="bulk-qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-5xl max-h-[92vh] rounded-3xl p-5 sm:p-6 border border-slate-700 flex flex-col space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode text-purple-400"></i> Bulk Pre-Printed QR Card Generator (මුද්‍රණ තොග උත්පාදකය)
+                    </h3>
+                    <p class="text-xs text-slate-400">මුද්‍රණ ආයතනයට ලබා දීම සඳහා CR80 ප්‍රමාණයේ කාඩ්පත් A4 PDF හෝ High-Res PNG ලෙස කෙලින්ම බාගන්න</p>
+                </div>
+                <button onclick="closeBulkQrModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-300 font-bold">ආරම්භක:</span>
+                    <input type="number" id="bulk-start-num" value="1" min="1" max="999" class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-yellow-400 font-mono font-bold">
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-300 font-bold">අවසාන:</span>
+                    <input type="number" id="bulk-end-num" value="8" min="1" max="200" class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-yellow-400 font-mono font-bold">
+                </div>
+                <button onclick="generateBulkQrGrid()" class="px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> කාඩ්පත් සාදන්න
+                </button>
+                <div class="flex flex-wrap items-center gap-2 ml-auto">
+                    <button id="btn-dl-bulk-pdf" onclick="downloadBulkCardsPDF()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg cursor-pointer">
+                        <i class="fa-solid fa-file-pdf"></i> A4 PDF ගොනුවක් ලෙස බාගන්න (Download Multi-Page PDF)
+                    </button>
+                    <button id="btn-dl-bulk-png" onclick="downloadBulkCardsPNG()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg cursor-pointer">
+                        <i class="fa-solid fa-image"></i> PNG පින්තූරයක් ලෙස බාගන්න (Download PNG Sheet)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Grid (Paginated into A4 2x4 Sheets) -->
+            <div id="bulk-print-area" class="overflow-y-auto flex-1 p-3 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold flex items-center gap-2.5 transition-all"></div>
+
+    <script>
+        // ==================== GLOBAL STATE & CONSTANTS ====================
+        const ALL_MONTHS_ORDER = ['2026-10', '2026-11', '2026-12', '2027-01'];
+        const MONTH_SHORT_NAMES = {
+            '2026-10': 'ඔක්',
+            '2026-11': 'නොවැ',
+            '2026-12': 'දෙසැ',
+            '2027-01': 'ජන'
         };
 
-        function checkPassword() {
-            const entered = document.getElementById("password-input").value;
-            const errorMsg = document.getElementById("error-msg");
+        let currentMonth = '2026-12';
+        let soundEnabled = true;
+        let autoWhatsAppEnabled = true;
+        let deadlineSimMode = 'AFTER_2ND';
+        let lateSimMode = 'ON_TIME';
+        let scanMode = 'IN'; // 'IN' for Check-In, 'OUT' for Check-Out
+        let autoWhatsAppSentToday = {};
+        let firebaseApp = null;
+        let firestoreDb = null;
+        let firebaseAuth = null;
 
-            if (entered === CORRECT_PASSWORD) {
-                sessionStorage.setItem("gg_unlocked", "true");
-                errorMsg.textContent = "";
-                showContent();
+        let studyMaterials = [
+            { id: 'MAT1', grade: '11', type: 'PDF', title: 'වර්ගජ සමීකරණ - සම්පූර්ණ නිබන්ධනය (PDF)', url: 'https://drive.google.com' },
+            { id: 'MAT2', grade: '10', type: 'PAPER', title: '10 ශ්‍රේණිය - 1 වාර පෙරහුරු ප්‍රශ්න පත්‍රය', url: 'https://drive.google.com' },
+            { id: 'MAT3', grade: '12', type: 'VIDEO', title: 'අවකලනය (Differentiation) - පළමු පාඩම', url: 'https://youtube.com' },
+            { id: 'MAT4', grade: 'ALL', type: 'PDF', title: 'ගණිත සූත්‍ර අත්පොත (3 - 13 ශ්‍රේණි)', url: 'https://drive.google.com' }
+        ];
+
+        let expenses = [
+            { id: 'EXP1', month: '2026-12', desc: 'Tute මුද්‍රණ සහ කඩදාසි වියදම්', amount: 1800 },
+            { id: 'EXP2', month: '2026-12', desc: 'විදුලි සහ අන්තර්ජාල ගාස්තු', amount: 950 }
+        ];
+
+        let classTimetable = {
+            '5': 'සිකුරාදා 03:30 PM',
+            '8': 'සෙනසුරාදා 10:30 AM',
+            '10': 'සෙනසුරාදා 01:00 PM',
+            '11': 'සෙනසුරාදා 08:30 AM',
+            '12': 'ඉරිදා 08:30 AM'
+        };
+
+        let students = [
+            {
+                id: 'STU001',
+                name: 'කවිඳු සංකල්ප',
+                grade: '11',
+                phone: '94771234567',
+                monthlyFee: 2000,
+                isFreeCard: false,
+                paidMonths: ['2026-10', '2026-11', '2026-12'],
+                weeklyAttendance: { '2026-12': [true, true, false, false, false] },
+                attendanceToday: '08:25 AM',
+                checkOutToday: '',
+                examMarks: [
+                    { exam: '1 වාර පරීක්ෂණය', score: 78 },
+                    { exam: '2 වාර පරීක්ෂණය', score: 86 }
+                ]
+            },
+            {
+                id: 'STU002',
+                name: 'සෙනුරි දිල්හාරා',
+                grade: '10',
+                phone: '94712345678',
+                monthlyFee: 2000,
+                isFreeCard: false,
+                paidMonths: ['2026-10', '2026-11'],
+                weeklyAttendance: { '2026-12': [true, false, false, false, false] },
+                attendanceToday: '',
+                checkOutToday: '',
+                examMarks: [
+                    { exam: '1 වාර පරීක්ෂණය', score: 65 },
+                    { exam: '2 වාර පරීක්ෂණය', score: 74 }
+                ]
+            },
+            {
+                id: 'STU003',
+                name: 'තරුෂ නෙත්මිණ',
+                grade: '12',
+                phone: '94763456789',
+                monthlyFee: 2500,
+                isFreeCard: false,
+                paidMonths: ['2026-10'],
+                weeklyAttendance: { '2026-12': [false, false, false, false, false] },
+                attendanceToday: '',
+                checkOutToday: '',
+                examMarks: [
+                    { exam: 'Pure Maths Test 01', score: 82 }
+                ]
+            },
+            {
+                id: 'STU004',
+                name: 'නෙතුමි තත්සරණි',
+                grade: '5',
+                phone: '94774567890',
+                monthlyFee: 1500,
+                isFreeCard: false,
+                paidMonths: ['2026-10', '2026-11', '2026-12'],
+                weeklyAttendance: { '2026-12': [true, true, false, false, false] },
+                attendanceToday: '',
+                checkOutToday: '',
+                examMarks: [
+                    { exam: 'ශිෂ්‍යත්ව පෙරහුරු 01', score: 91 }
+                ]
+            },
+            {
+                id: 'STU005',
+                name: 'දිනුක චමෝද්',
+                grade: '8',
+                phone: '94705678901',
+                monthlyFee: 0,
+                isFreeCard: true,
+                paidMonths: [],
+                weeklyAttendance: { '2026-12': [true, true, false, false, false] },
+                attendanceToday: '',
+                checkOutToday: '',
+                examMarks: [
+                    { exam: '1 වාර පරීක්ෂණය', score: 88 }
+                ]
+            }
+        ];
+
+        // ==================== MULTI-WHATSAPP HELPER FUNCTIONS ====================
+        function getStudentPhones(phoneStr) {
+            if (!phoneStr) return [];
+            return String(phoneStr)
+                .split(/[,;/]+/)
+                .map(p => p.replace(/[^0-9]/g, '').trim())
+                .filter(p => p.length >= 9);
+        }
+
+        function openWhatsAppForPhones(phoneStr, msg) {
+            const phones = getStudentPhones(phoneStr);
+            if (phones.length === 0) {
+                showToast('වලංගු WhatsApp අංකයක් හමු නොවීය!', 'error');
+                return;
+            }
+            window.open(`https://wa.me/${phones[0]}?text=${msg}`, '_blank');
+            if (phones.length > 1) {
+                phones.slice(1).forEach((p, idx) => {
+                    setTimeout(() => {
+                        window.open(`https://wa.me/${p}?text=${msg}`, '_blank');
+                    }, (idx + 1) * 700);
+                });
+                showToast(`WhatsApp අංක ${phones.length} කට පණිවිඩය සූදානම් කරන ලදී.`, 'info');
+            }
+        }
+
+        // ==================== INITIALIZATION & STORAGE ====================
+        window.onload = function() {
+            const savedData = localStorage.getItem('ganithagedara_students_v3');
+            if (savedData) {
+                try { students = JSON.parse(savedData); } catch (e) {}
+            }
+            const savedMats = localStorage.getItem('ganithagedara_materials_v1');
+            if (savedMats) { try { studyMaterials = JSON.parse(savedMats); } catch (e) {} }
+            const savedExps = localStorage.getItem('ganithagedara_expenses_v1');
+            if (savedExps) { try { expenses = JSON.parse(savedExps); } catch (e) {} }
+            const savedTt = localStorage.getItem('ganithagedara_timetable_v1');
+            if (savedTt) { try { classTimetable = JSON.parse(savedTt); } catch (e) {} }
+
+            const savedFbConfig = localStorage.getItem('ganithagedara_fb_config');
+            if (savedFbConfig) {
+                document.getElementById('firebase-config-input').value = savedFbConfig;
+                initFirebaseFromString(savedFbConfig, true);
+            }
+            refreshAllUI();
+        };
+
+        function persistData() {
+            localStorage.setItem('ganithagedara_students_v3', JSON.stringify(students));
+            localStorage.setItem('ganithagedara_materials_v1', JSON.stringify(studyMaterials));
+            localStorage.setItem('ganithagedara_expenses_v1', JSON.stringify(expenses));
+            localStorage.setItem('ganithagedara_timetable_v1', JSON.stringify(classTimetable));
+            if (firestoreDb) {
+                students.forEach(stu => {
+                    firestoreDb.collection('ganithagedara_students').doc(stu.id).set(stu).catch(() => {});
+                });
+            }
+        }
+
+        // ==================== AUTHENTICATION & STUDENT PORTAL ====================
+        function switchLoginRole(role) {
+            const adminBtn = document.getElementById('role-btn-admin');
+            const stuBtn = document.getElementById('role-btn-student');
+            if (role === 'ADMIN') {
+                adminBtn.className = 'py-2 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs transition cursor-pointer';
+                stuBtn.className = 'py-2 rounded-xl text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer';
+                document.getElementById('admin-login-wrapper').classList.remove('hidden');
+                document.getElementById('student-login-box').classList.add('hidden');
             } else {
-                errorMsg.textContent = "මුරපදය වැරදියි! කරුණාකර නැවත උත්සාහ කරන්න.";
-                document.getElementById("password-input").value = "";
+                stuBtn.className = 'py-2 rounded-xl bg-blue-500 text-white font-black text-xs transition cursor-pointer';
+                adminBtn.className = 'py-2 rounded-xl text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer';
+                document.getElementById('admin-login-wrapper').classList.add('hidden');
+                document.getElementById('student-login-box').classList.remove('hidden');
             }
         }
 
-        function handleKeyPress(event) {
-            if (event.key === "Enter") {
-                checkPassword();
+        function handleStudentPortalLogin(directId = null) {
+            const id = (directId || document.getElementById('student-portal-id-input').value).trim().toUpperCase();
+            const stu = students.find(s => s.id.toUpperCase() === id);
+            if (!stu) {
+                showToast('වැරදි සිසු ID අංකයකි! (උදා: STU001)', 'error');
+                return;
+            }
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('student-portal-container').classList.remove('hidden');
+
+            document.getElementById('sp-student-name').textContent = stu.name;
+            document.getElementById('sp-student-meta').textContent = `${stu.id} • ${stu.grade} ශ්‍රේණිය • ගණිතගෙදර - වල්ගම`;
+
+            const info = getStudentFeeSummary(stu);
+            const isUnlocked = info.isFreeCard || info.isCurrentPaid;
+            const badge = document.getElementById('sp-fee-badge');
+            const lockedBanner = document.getElementById('sp-locked-banner');
+
+            if (isUnlocked) {
+                badge.className = 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/20 border border-emerald-400 text-emerald-300';
+                badge.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i> ${info.isFreeCard ? 'FREE CARD' : 'PAID - නිබන්ධන විවෘතයි'}`;
+                lockedBanner.classList.add('hidden');
+            } else {
+                badge.className = 'px-3 py-1.5 rounded-xl text-xs font-black bg-red-500/20 border border-red-400 text-red-300';
+                badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> හිඟ: රු. ${info.totalDueAmount.toLocaleString()}`;
+                lockedBanner.classList.remove('hidden');
+            }
+
+            const mats = studyMaterials.filter(m => m.grade === 'ALL' || m.grade === String(stu.grade));
+            const matGrid = document.getElementById('sp-materials-grid');
+            matGrid.innerHTML = mats.length ? mats.map(m => `
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-300 text-[10px] font-black">${m.type} • ${m.grade === 'ALL' ? 'සියලු ශ්‍රේණි' : m.grade + ' ශ්‍රේණිය'}</span>
+                        <h4 class="text-sm font-bold text-white mt-1">${m.title}</h4>
+                    </div>
+                    ${isUnlocked
+                        ? `<a href="${m.url}" target="_blank" class="px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-black text-xs shrink-0"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> විවෘත කරන්න</a>`
+                        : `<span class="px-3 py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs shrink-0"><i class="fa-solid fa-lock mr-1"></i> Locked</span>`}
+                </div>
+            `).join('') : `<p class="text-xs text-slate-400">ඔබගේ ශ්‍රේණිය සඳහා තවම නිබන්ධන ඇතුළත් කර නොමැත.</p>`;
+
+            const marks = stu.examMarks || [];
+            document.getElementById('sp-marks-list').innerHTML = marks.length ? marks.map(mk => `
+                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span class="text-white">${mk.exam}</span>
+                        <span class="text-emerald-400 font-black">${mk.score}%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full rounded-full" style="width: ${mk.score}%"></div>
+                    </div>
+                </div>
+            `).join('') : `<p class="text-xs text-slate-400">තවම විභාග ලකුණු ඇතුළත් කර නොමැත.</p>`;
+        }
+
+        function openStudentPortalPreview() {
+            handleStudentPortalLogin('STU001');
+        }
+
+        function logoutStudentPortal() {
+            document.getElementById('student-portal-container').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function handleDemoLogin() {
+            const pin = document.getElementById('demo-pin-input').value;
+            if (pin === '1234') {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('scanner-input').focus();
+                refreshAllUI();
+            } else {
+                showToast('වැරදි මුරපදයකි! (Default PIN: 1234)', 'error');
             }
         }
 
-        function showContent() {
-            document.getElementById("lock-screen").style.display = "none";
-            document.getElementById("protected-content").style.display = "block";
+        function handleFirebaseLogin(e) {
+            e.preventDefault();
+            if (!firebaseAuth) return;
+            const email = document.getElementById('fb-email').value;
+            const pass = document.getElementById('fb-password').value;
+            firebaseAuth.signInWithEmailAndPassword(email, pass)
+                .then(() => {
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('app-container').classList.remove('hidden');
+                    showToast('Firebase Cloud වෙත සාර්ථකව පිවිසුණා!', 'success');
+                })
+                .catch(err => showToast('පිවිසුම් දෝෂයකි: ' + err.message, 'error'));
         }
 
-        function logout() {
-            sessionStorage.removeItem("gg_unlocked");
-            document.getElementById("password-input").value = "";
-            document.getElementById("protected-content").style.display = "none";
-            document.getElementById("lock-screen").style.display = "flex";
+        function logoutSystem() {
+            if (firebaseAuth) firebaseAuth.signOut();
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        // ==================== ADD / EDIT / DELETE STUDENT MODAL ====================
+        function autoSetFeeByGrade(grade) {
+            if (document.getElementById('stu-freecard').checked) return;
+            const g = parseInt(grade, 10);
+            let fee = 2000;
+            if (g <= 5) fee = 1500;
+            else if (g <= 9) fee = 1800;
+            else if (g <= 11) fee = 2000;
+            else fee = 2500;
+            document.getElementById('stu-fee').value = fee;
+        }
+
+        function toggleFreeCardInput(checked) {
+            const feeInput = document.getElementById('stu-fee');
+            if (checked) {
+                feeInput.value = 0;
+                feeInput.readOnly = true;
+            } else {
+                feeInput.readOnly = false;
+                autoSetFeeByGrade(document.getElementById('stu-grade').value);
+            }
+        }
+
+        function openStudentModal(editId = null) {
+            const modal = document.getElementById('student-modal');
+            const title = document.getElementById('modal-title');
+            const editHidden = document.getElementById('edit-mode-id');
+            const idInput = document.getElementById('stu-id');
+            const gradeSelect = document.getElementById('stu-grade');
+            const nameInput = document.getElementById('stu-name');
+            const phoneInput = document.getElementById('stu-phone');
+            const feeInput = document.getElementById('stu-fee');
+            const freeCheck = document.getElementById('stu-freecard');
+
+            if (editId) {
+                const stu = students.find(s => s.id === editId);
+                if (!stu) return;
+                title.textContent = `සිසු තොරතුරු සංස්කරණය (${stu.id})`;
+                editHidden.value = stu.id;
+                idInput.value = stu.id;
+                idInput.readOnly = true;
+                gradeSelect.value = String(stu.grade);
+                nameInput.value = stu.name;
+                phoneInput.value = stu.phone;
+                freeCheck.checked = Boolean(stu.isFreeCard);
+                feeInput.value = stu.isFreeCard ? 0 : stu.monthlyFee;
+                feeInput.readOnly = Boolean(stu.isFreeCard);
+            } else {
+                title.textContent = 'නව සිසුවෙකු ඇතුළත් කිරීම';
+                editHidden.value = '';
+                const nextNum = students.length + 1;
+                idInput.value = 'STU' + String(nextNum).padStart(3, '0');
+                idInput.readOnly = false;
+                gradeSelect.value = '11';
+                nameInput.value = '';
+                phoneInput.value = '';
+                freeCheck.checked = false;
+                feeInput.readOnly = false;
+                feeInput.value = 2000;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStudentModal() {
+            const modal = document.getElementById('student-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveStudentForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-mode-id').value;
+            const id = document.getElementById('stu-id').value.trim().toUpperCase();
+            const grade = document.getElementById('stu-grade').value;
+            const name = document.getElementById('stu-name').value.trim();
+            const rawPhone = document.getElementById('stu-phone').value.trim();
+            const phoneList = getStudentPhones(rawPhone);
+            if (phoneList.length === 0) {
+                showToast('කරුණාකර අවම වශයෙන් එක් වලංගු WhatsApp අංකයක් ඇතුළත් කරන්න!', 'error');
+                return;
+            }
+            const formattedPhone = phoneList.join(', ');
+            const isFreeCard = document.getElementById('stu-freecard').checked;
+            const monthlyFee = isFreeCard ? 0 : Number(document.getElementById('stu-fee').value);
+
+            if (editId) {
+                const idx = students.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    students[idx] = { ...students[idx], grade, name, phone: formattedPhone, isFreeCard, monthlyFee };
+                }
+                showToast(`${name} ගේ තොරතුරු යාවත්කාලීන විය!`, 'success');
+            } else {
+                if (students.some(s => s.id.toUpperCase() === id)) {
+                    showToast(`මෙම ID අංකය (${id}) දැනටමත් පවතී!`, 'error');
+                    return;
+                }
+                students.push({
+                    id,
+                    name,
+                    grade,
+                    phone: formattedPhone,
+                    monthlyFee,
+                    isFreeCard,
+                    paidMonths: [],
+                    weeklyAttendance: { [currentMonth]: [false, false, false, false, false] },
+                    attendanceToday: '',
+                    checkOutToday: '',
+                    examMarks: []
+                });
+                showToast(`නව සිසුවා (${name}) ඇතුළත් කරන ලදී!`, 'success');
+            }
+
+            persistData();
+            refreshAllUI();
+            closeStudentModal();
+        }
+
+        function deleteStudent(id) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            students = students.filter(s => s.id !== id);
+            if (firestoreDb) {
+                firestoreDb.collection('ganithagedara_students').doc(id).delete().catch(() => {});
+            }
+            persistData();
+            refreshAllUI();
+            showToast(`${stu.name} (${id}) පද්ධතියෙන් ඉවත් කරන ලදී.`, 'info');
+        }
+
+        function toggleWeekCell(id, weekIdx) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            if (!stu.weeklyAttendance) stu.weeklyAttendance = {};
+            if (!stu.weeklyAttendance[currentMonth]) stu.weeklyAttendance[currentMonth] = [false, false, false, false, false];
+            stu.weeklyAttendance[currentMonth][weekIdx] = !stu.weeklyAttendance[currentMonth][weekIdx];
+            persistData();
+            renderWeeklyGrid();
+        }
+
+        // ==================== FEE & ARREARS LOGIC ====================
+        function getStudentFeeSummary(stu) {
+            if (stu.isFreeCard) {
+                return {
+                    isFreeCard: true,
+                    isCurrentPaid: true,
+                    pastUnpaidMonths: [],
+                    totalDueMonths: [],
+                    totalDueAmount: 0
+                };
+            }
+            const curIdx = ALL_MONTHS_ORDER.indexOf(currentMonth);
+            const activeRange = ALL_MONTHS_ORDER.slice(0, curIdx + 1);
+            const unpaidAll = activeRange.filter(m => !(stu.paidMonths || []).includes(m));
+            const pastUnpaid = unpaidAll.filter(m => m !== currentMonth);
+            const isCurrentPaid = (stu.paidMonths || []).includes(currentMonth);
+            return {
+                isFreeCard: false,
+                isCurrentPaid,
+                pastUnpaidMonths: pastUnpaid,
+                totalDueMonths: unpaidAll,
+                totalDueAmount: unpaidAll.length * Number(stu.monthlyFee || 0)
+            };
+        }
+
+        function isPastSecondWeek() {
+            if (deadlineSimMode === 'AFTER_2ND') return true;
+            if (deadlineSimMode === 'BEFORE_2ND') return false;
+            return new Date().getDate() > 14;
+        }
+
+        // ==================== SCANNER ENGINE ====================
+        function setScanMode(mode) {
+            scanMode = mode;
+            const inBtn = document.getElementById('mode-checkin-btn');
+            const outBtn = document.getElementById('mode-checkout-btn');
+            if (mode === 'IN') {
+                inBtn.className = 'py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-300 text-xs font-black transition cursor-pointer';
+                outBtn.className = 'py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition cursor-pointer';
+            } else {
+                outBtn.className = 'py-2 px-3 rounded-xl bg-blue-500/25 border border-blue-400 text-blue-300 text-xs font-black transition cursor-pointer';
+                inBtn.className = 'py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition cursor-pointer';
+            }
+            document.getElementById('scanner-input').focus();
+        }
+
+        function quickScan(id) {
+            document.getElementById('scanner-input').value = id;
+            processScan();
+        }
+
+        function processScan() {
+            const inputEl = document.getElementById('scanner-input');
+            const code = inputEl.value.trim().toUpperCase();
+            inputEl.value = '';
+            inputEl.focus();
+
+            if (!code) return;
+            const stu = students.find(s => s.id.toUpperCase() === code);
+            const panel = document.getElementById('scan-result-panel');
+
+            if (!stu) {
+                playBeep('error');
+                panel.className = 'lg:col-span-7 rounded-3xl p-6 flex flex-col items-center justify-center text-center min-h-[270px] bg-red-950/70 border-2 border-red-500';
+                panel.innerHTML = `
+                    <i class="fa-solid fa-circle-xmark text-red-400 text-5xl mb-3"></i>
+                    <h3 class="text-xl font-black text-white">හඳුනා නොගත් කාඩ්පතකි (${code})</h3>
+                    <p class="text-xs text-red-200 mt-1">මෙම ID අංකය පද්ධතියේ ලියාපදිංචි වී නොමැත.</p>
+                `;
+                return;
+            }
+
+            const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            // CHECK-OUT MODE
+            if (scanMode === 'OUT') {
+                stu.checkOutToday = nowTime;
+                persistData();
+                refreshAllUI();
+                playBeep('success');
+                panel.className = 'lg:col-span-7 rounded-3xl p-6 flex flex-col items-center justify-center text-center min-h-[270px] bg-blue-950/80 border-2 border-blue-400 shadow-2xl';
+                panel.innerHTML = `
+                    <span class="px-3 py-1 rounded-full bg-blue-500/30 border border-blue-400 text-blue-200 text-xs font-black mb-2">
+                        <i class="fa-solid fa-person-walking-arrow-right mr-1"></i> පන්තියෙන් පිටත් විය (CHECK-OUT) • ${nowTime}
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white">${stu.name}</h3>
+                    <p class="text-sm font-bold text-blue-300 mt-0.5">${stu.id} • ${stu.grade} ශ්‍රේණිය</p>
+                    <button onclick="sendWhatsAppCheckOut('${stu.id}', '${nowTime}')" class="mt-4 px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-black text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-brands fa-whatsapp text-base"></i> ආරක්ෂිතව පන්තියෙන් පිටවූ බව දෙමාපියන්ට යවන්න
+                    </button>
+                `;
+                return;
+            }
+
+            // CHECK-IN MODE
+            stu.attendanceToday = nowTime;
+            const isLate = lateSimMode === 'FORCE_LATE';
+
+            if (!stu.weeklyAttendance) stu.weeklyAttendance = {};
+            if (!stu.weeklyAttendance[currentMonth]) stu.weeklyAttendance[currentMonth] = [false, false, false, false, false];
+            const weekIdx = Math.min(4, Math.floor((new Date().getDate() - 1) / 7));
+            stu.weeklyAttendance[currentMonth][weekIdx] = true;
+
+            persistData();
+            refreshAllUI();
+
+            const info = getStudentFeeSummary(stu);
+            const lateBadgeHtml = isLate ? `<span class="ml-2 px-2.5 py-0.5 rounded-full bg-amber-500/30 border border-amber-400 text-amber-200 text-[11px] font-black"><i class="fa-solid fa-clock"></i> ප්‍රමාද පැමිණීමක් (LATE)</span>` : '';
+
+            if (info.isFreeCard) {
+                playBeep('success');
+                panel.className = 'lg:col-span-7 rounded-3xl p-6 flex flex-col items-center justify-center text-center min-h-[270px] bg-indigo-950/75 border-2 border-indigo-400 shadow-2xl';
+                panel.innerHTML = `
+                    <div class="mb-2">
+                        <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400 text-indigo-200 text-xs font-black">
+                            <i class="fa-solid fa-star text-yellow-400 mr-1"></i> FREE CARD STUDENT • ${nowTime}
+                        </span>
+                        ${lateBadgeHtml}
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white">${stu.name}</h3>
+                    <p class="text-sm font-bold text-indigo-300 mt-0.5">${stu.id} • ${stu.grade} ශ්‍රේණිය</p>
+                    <div class="mt-4 px-5 py-2.5 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold">
+                        නොමිලේ පන්ති පැමිණෙන සිසුවෙකි (පන්ති ගාස්තු අය නොකෙරේ)
+                    </div>
+                `;
+            } else if (info.totalDueAmount === 0) {
+                playBeep('success');
+                panel.className = 'lg:col-span-7 rounded-3xl p-6 flex flex-col items-center justify-center text-center min-h-[270px] bg-emerald-950/75 border-2 border-emerald-400 shadow-2xl';
+                panel.innerHTML = `
+                    <div class="mb-2">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-200 text-xs font-black">
+                            <i class="fa-solid fa-circle-check mr-1"></i> පන්ති ගාස්තු ගෙවා ඇත (PAID) • ${nowTime}
+                        </span>
+                        ${lateBadgeHtml}
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white">${stu.name}</h3>
+                    <p class="text-sm font-bold text-emerald-300 mt-0.5">${stu.id} • ${stu.grade} ශ්‍රේණිය</p>
+                    <div class="mt-4 flex flex-wrap justify-center gap-2">
+                        <button onclick="sendWhatsAppReceipt('${stu.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-base"></i> පැමිණීම / රිසිට්පත WhatsApp කරන්න
+                        </button>
+                    </div>
+                `;
+            } else {
+                playBeep('alert');
+                const isPast2nd = isPastSecondWeek();
+                const autoTriggered = autoWhatsAppEnabled && isPast2nd && !autoWhatsAppSentToday[stu.id];
+                if (autoTriggered) {
+                    autoWhatsAppSentToday[stu.id] = true;
+                    setTimeout(() => sendWhatsAppReminder(stu.id, true), 600);
+                }
+
+                panel.className = 'lg:col-span-7 rounded-3xl p-6 flex flex-col items-center justify-center text-center min-h-[270px] bg-red-950/80 border-2 border-red-500 shadow-2xl';
+                panel.innerHTML = `
+                    <div class="mb-2">
+                        <span class="px-3 py-1 rounded-full bg-red-500/30 border border-red-400 text-red-200 text-xs font-black">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> පන්ති ගාස්තු හිඟ ඇත (UNPAID) • ${nowTime}
+                        </span>
+                        ${lateBadgeHtml}
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white">${stu.name}</h3>
+                    <p class="text-sm font-bold text-red-200 mt-0.5">${stu.id} • ${stu.grade} ශ්‍රේණිය</p>
+                    <div class="mt-3 px-4 py-2 rounded-2xl bg-black/40 border border-red-400/40">
+                        <div class="text-xs text-red-200">හිඟ මාස: <span class="font-black text-yellow-300">${info.totalDueMonths.map(m => MONTH_SHORT_NAMES[m] || m).join(', ')}</span></div>
+                        <div class="text-xl font-black text-yellow-400">මුළු හිඟ මුදල: රු. ${info.totalDueAmount.toLocaleString()}</div>
+                    </div>
+                    ${autoTriggered ? `<div class="mt-2 text-[11px] font-bold text-emerald-300"><i class="fa-brands fa-whatsapp"></i> 2වැනි සතිය පසුවී ඇති බැවින් ස්වයංක්‍රීය WhatsApp පණිවිඩය විවෘත විය!</div>` : ''}
+                    <div class="mt-4 flex flex-wrap justify-center gap-2.5">
+                        <button onclick="markStudentPaidAll('${stu.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs shadow-lg flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-check-double"></i> සියලු හිඟ ගාස්තු ලබා ගන්න (Pay All)
+                        </button>
+                        <button onclick="sendWhatsAppReminder('${stu.id}', false)" class="px-4 py-2.5 rounded-xl bg-red-500/30 hover:bg-red-500/40 border border-red-400 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp මතක් කිරීම
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function sendWhatsAppCheckOut(id, time) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            const msg = `*ගණිතගෙදර - වල්ගම, මාතර*%0A--------------------------------%0A🏫 *පන්තියෙන් පිටත්වීමේ දැනුම්දීම*%0Aහිතවත් දෙමාපියනි,%0Aඔබගේ දරුවා වන *${stu.name}* (${stu.grade} ශ්‍රේණිය) අද දින පස්වරු/පෙරවරු *${time}* ට පන්තිය අවසන් වී ආරක්ෂිතව පිටත් වූ බව කාරුණිකව දන්වා සිටිමු.%0A--------------------------------%0Aරොෂාන් මාරඹගේ (077 33 89 479)`;
+            openWhatsAppForPhones(stu.phone, msg);
+        }
+
+        function markStudentPaidAll(id) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            const curIdx = ALL_MONTHS_ORDER.indexOf(currentMonth);
+            const activeRange = ALL_MONTHS_ORDER.slice(0, curIdx + 1);
+            if (!stu.paidMonths) stu.paidMonths = [];
+            activeRange.forEach(m => {
+                if (!stu.paidMonths.includes(m)) stu.paidMonths.push(m);
+            });
+            persistData();
+            refreshAllUI();
+            playBeep('success');
+            showToast(`${stu.name} ගේ සියලු ගාස්තු සටහන් විය!`, 'success');
+            document.getElementById('scanner-input').value = id;
+            processScan();
+        }
+
+        function sendWhatsAppReceipt(id) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            const msg = `*ගණිතගෙදර - වල්ගම, මාතර*%0A--------------------------------%0A✅ *පන්ති ගාස්තු රිසිට්පත (Paid Receipt)*%0Aසිසුවා: *${stu.name}* (${stu.id})%0Aශ්‍රේණිය: ${stu.grade} ශ්‍රේණිය%0Aමාසය: ${MONTH_SHORT_NAMES[currentMonth] || currentMonth}%0Aගෙවූ මුදල: රු. ${Number(stu.monthlyFee).toLocaleString()}%0A--------------------------------%0Aස්තූතියි! - රොෂාන් මාරඹගේ (077 33 89 479)`;
+            openWhatsAppForPhones(stu.phone, msg);
+        }
+
+        function sendWhatsAppReminder(id, isAuto) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            const info = getStudentFeeSummary(stu);
+            const dueMonthsStr = info.totalDueMonths.map(m => MONTH_SHORT_NAMES[m] || m).join(', ');
+            const msg = `*ගණිතගෙදර - වල්ගම, මාතර*%0A--------------------------------%0A⚠️ *පන්ති ගාස්තු මතක් කිරීම*%0Aහිතවත් දෙමාපියනි,%0Aඔබගේ දරුවා වන *${stu.name}* (${stu.grade} ශ්‍රේණිය) අද දින පන්තියට පැමිණ ඇති අතර, *${dueMonthsStr}* මාස සඳහා පන්ති ගාස්තු (මුළු හිඟ: *රු. ${info.totalDueAmount.toLocaleString()}*) ගෙවීමට ඇත.%0A%0A📌 *සෑම මසකම දෙවැනි සතිය පසුවීමට පෙර පන්ති ගාස්තු ගෙවිය යුතු බව* කාරුණිකව සිහිපත් කරමු.%0A--------------------------------%0Aරොෂාන් මාරඹගේ (077 33 89 479)`;
+            openWhatsAppForPhones(stu.phone, msg);
+        }
+
+        // ==================== UI RENDERING ====================
+        function refreshAllUI() {
+            renderStats();
+            renderStudentsTable();
+            renderWeeklyGrid();
+            renderDailyLogTable();
+            renderMaterialsAdmin();
+            renderExamsAdmin();
+            renderFinanceAndTimetable();
+        }
+
+        function renderStats() {
+            document.getElementById('stat-total-students').textContent = students.length;
+            const freeCount = students.filter(s => s.isFreeCard).length;
+            document.getElementById('stat-freecard-count').textContent = `Free: ${freeCount}`;
+
+            const presentToday = students.filter(s => Boolean(s.attendanceToday)).length;
+            document.getElementById('stat-today-attendance').textContent = presentToday;
+
+            let collected = 0;
+            let pendingTotal = 0;
+            let unpaidStuCount = 0;
+
+            students.forEach(stu => {
+                if (stu.isFreeCard) return;
+                if ((stu.paidMonths || []).includes(currentMonth)) {
+                    collected += Number(stu.monthlyFee || 0);
+                }
+                const info = getStudentFeeSummary(stu);
+                if (info.totalDueAmount > 0) {
+                    pendingTotal += info.totalDueAmount;
+                    unpaidStuCount++;
+                }
+            });
+
+            document.getElementById('stat-collected-fee').textContent = `රු. ${collected.toLocaleString()}`;
+            document.getElementById('stat-pending-fee').textContent = `රු. ${pendingTotal.toLocaleString()}`;
+            document.getElementById('stat-unpaid-students').textContent = `${unpaidStuCount} දෙනෙක්`;
+        }
+
+        function renderStudentsTable() {
+            const tbody = document.getElementById('students-tbody');
+            const query = document.getElementById('search-student').value.trim().toLowerCase();
+            const gradeFilter = document.getElementById('filter-grade').value;
+            const feeFilter = document.getElementById('filter-fee-status').value;
+
+            const filtered = students.filter(stu => {
+                const matchQuery = stu.name.toLowerCase().includes(query) || stu.id.toLowerCase().includes(query);
+                const matchGrade = gradeFilter === 'ALL' || String(stu.grade) === gradeFilter;
+                const info = getStudentFeeSummary(stu);
+                let matchFee = true;
+                if (feeFilter === 'PAID') matchFee = !info.isFreeCard && info.totalDueAmount === 0;
+                if (feeFilter === 'UNPAID') matchFee = !info.isFreeCard && info.totalDueAmount > 0;
+                if (feeFilter === 'FREECARD') matchFee = info.isFreeCard;
+                return matchQuery && matchGrade && matchFee;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">ගැළපෙන සිසුන් හමු නොවීය.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(stu => {
+                const info = getStudentFeeSummary(stu);
+                const pastNames = info.pastUnpaidMonths.map(m => MONTH_SHORT_NAMES[m] || m).join(', ');
+                let badgeHtml = '';
+
+                if (info.isFreeCard) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/25 border border-indigo-400 text-indigo-300 text-xs font-extrabold"><i class="fa-solid fa-star text-yellow-400"></i> FREE CARD</span>`;
+                } else if (info.isCurrentPaid && info.pastUnpaidMonths.length === 0) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold"><i class="fa-solid fa-check"></i> ගෙවා ඇත (PAID)</span>`;
+                } else if (info.isCurrentPaid && info.pastUnpaidMonths.length > 0) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> පෙර හිඟ: ${pastNames}</span>`;
+                } else {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-red-300 text-xs font-extrabold"><i class="fa-solid fa-xmark"></i> හිඟ: රු. ${info.totalDueAmount.toLocaleString()}</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-900/70 transition">
+                        <td class="py-3.5 px-4 font-mono font-black text-yellow-400 text-xs">${stu.id}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-white">${stu.name}</div>
+                            <div class="text-[11px] text-slate-400 font-mono">${stu.phone}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-400/30 text-xs font-bold">${stu.grade} ශ්‍රේණිය</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-slate-200 text-xs">
+                            ${stu.isFreeCard ? '<span class="text-indigo-300">රු. 0 (Free)</span>' : `රු. ${Number(stu.monthlyFee).toLocaleString()}`}
+                        </td>
+                        <td class="py-3.5 px-4">${badgeHtml}</td>
+                        <td class="py-3.5 px-4 text-xs">
+                            ${stu.attendanceToday
+                                ? `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>${stu.attendanceToday}</span>`
+                                : `<span class="text-slate-500">පැමිණ නැත</span>`}
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${!info.isFreeCard && info.totalDueAmount > 0 ? `
+                                    <button onclick="markStudentPaidAll('${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] cursor-pointer" title="ගාස්තු ලබා ගන්න">
+                                        Pay
+                                    </button>
+                                ` : ''}
+                                <button onclick="openIdCardModal('${stu.id}')" class="p-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 text-xs cursor-pointer" title="Smart ID Card">
+                                    <i class="fa-solid fa-id-card"></i>
+                                </button>
+                                <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs cursor-pointer" title="තොරතුරු වෙනස් කරන්න">
+                                    <i class="fa-solid fa-user-pen"></i>
+                                </button>
+                                <button onclick="deleteStudent('${stu.id}')" class="p-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs cursor-pointer" title="ඉවත් කරන්න">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderWeeklyGrid() {
+            const tbody = document.getElementById('weekly-tbody');
+            tbody.innerHTML = students.map(stu => {
+                if (!stu.weeklyAttendance) stu.weeklyAttendance = {};
+                if (!stu.weeklyAttendance[currentMonth]) stu.weeklyAttendance[currentMonth] = [false, false, false, false, false];
+                const weeks = stu.weeklyAttendance[currentMonth];
+                const totalDays = weeks.filter(Boolean).length;
+
+                const cells = weeks.map((present, idx) => `
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="toggleWeekCell('${stu.id}', ${idx})" class="w-8 h-8 rounded-xl font-black text-xs transition cursor-pointer ${present
+                            ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-300'
+                            : 'bg-slate-900 border border-slate-700 text-slate-500 hover:border-slate-500'}">
+                            ${present ? '✔' : '—'}
+                        </button>
+                    </td>
+                `).join('');
+
+                return `
+                    <tr class="hover:bg-slate-900/60 transition">
+                        <td class="py-3 px-4 font-mono font-black text-yellow-400 text-xs">${stu.id}</td>
+                        <td class="py-3 px-4 font-bold text-white">${stu.name}</td>
+                        <td class="py-3 px-4 text-xs font-bold text-blue-300">${stu.grade} ශ්‍රේණිය</td>
+                        ${cells}
+                        <td class="py-3 px-4 text-center font-black text-yellow-400 text-xs">${totalDays} / 5</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDailyLogTable() {
+            const tbody = document.getElementById('daily-log-tbody');
+            if (!tbody) return;
+            const presentToday = students.filter(s => Boolean(s.attendanceToday || s.checkOutToday));
+            if (presentToday.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">අද දින තවම කිසිදු සිසුවෙකු ස්කෑන් කර නොමැත.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = presentToday.map(stu => {
+                const info = getStudentFeeSummary(stu);
+                const statusBadge = info.isFreeCard
+                    ? `<span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 text-xs font-bold">FREE CARD</span>`
+                    : (info.totalDueAmount === 0
+                        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold">PAID</span>`
+                        : `<span class="px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-400/40 text-xs font-bold">හිඟ: රු. ${info.totalDueAmount.toLocaleString()}</span>`);
+                return `
+                    <tr class="hover:bg-slate-900/60 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-emerald-400 text-xs">${stu.attendanceToday || '—'}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-400 text-xs">${stu.checkOutToday || '—'}</td>
+                        <td class="py-3 px-4 font-mono font-black text-yellow-400 text-xs">${stu.id}</td>
+                        <td class="py-3 px-4 font-bold text-white">${stu.name}</td>
+                        <td class="py-3 px-4 text-xs font-bold text-blue-300">${stu.grade} ශ්‍රේණිය</td>
+                        <td class="py-3 px-4">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== LMS MATERIALS, EXAMS & FINANCE RENDERERS ====================
+        function addStudyMaterial(e) {
+            e.preventDefault();
+            studyMaterials.unshift({
+                id: 'MAT' + Date.now(),
+                grade: document.getElementById('mat-grade').value,
+                type: document.getElementById('mat-type').value,
+                title: document.getElementById('mat-title').value.trim(),
+                url: document.getElementById('mat-url').value.trim()
+            });
+            document.getElementById('mat-title').value = '';
+            document.getElementById('mat-url').value = '';
+            persistData();
+            renderMaterialsAdmin();
+            showToast('නව පාඩම් නිබන්ධනය එක් කරන ලදී!', 'success');
+        }
+
+        function deleteStudyMaterial(id) {
+            studyMaterials = studyMaterials.filter(m => m.id !== id);
+            persistData();
+            renderMaterialsAdmin();
+        }
+
+        function renderMaterialsAdmin() {
+            const grid = document.getElementById('admin-materials-grid');
+            if (!grid) return;
+            grid.innerHTML = studyMaterials.map(m => `
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-300 text-[10px] font-black">${m.type} • ${m.grade === 'ALL' ? 'සියලු ශ්‍රේණි' : m.grade + ' ශ්‍රේණිය'}</span>
+                            <button onclick="deleteStudyMaterial('${m.id}')" class="text-red-400 hover:text-red-300 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mt-2">${m.title}</h4>
+                    </div>
+                    <a href="${m.url}" target="_blank" class="text-xs text-blue-400 hover:underline truncate"><i class="fa-solid fa-link mr-1"></i> ${m.url}</a>
+                </div>
+            `).join('');
+        }
+
+        function addExamMark(e) {
+            e.preventDefault();
+            const stuId = document.getElementById('exam-stu-select').value;
+            const exam = document.getElementById('exam-name').value.trim();
+            const score = Number(document.getElementById('exam-score').value);
+            const stu = students.find(s => s.id === stuId);
+            if (!stu) return;
+            if (!stu.examMarks) stu.examMarks = [];
+            stu.examMarks.push({ exam, score });
+            document.getElementById('exam-name').value = '';
+            document.getElementById('exam-score').value = '';
+            persistData();
+            renderExamsAdmin();
+            showToast(`${stu.name} ගේ විභාග ලකුණු සුරැකිණි!`, 'success');
+        }
+
+        function sendExamMarksWhatsApp(id) {
+            const stu = students.find(s => s.id === id);
+            if (!stu || !stu.examMarks || !stu.examMarks.length) return;
+            const marksText = stu.examMarks.map(m => `• ${m.exam}: *${m.score}%*`).join('%0A');
+            const msg = `*ගණිතගෙදර - වල්ගම, මාතර*%0A--------------------------------%0A📊 *විභාග ප්‍රගති වාර්තාව (Exam Report)*%0Aසිසුවා: *${stu.name}* (${stu.grade} ශ්‍රේණිය)%0A%0A${marksText}%0A--------------------------------%0Aරොෂාන් මාරඹගේ (077 33 89 479)`;
+            openWhatsAppForPhones(stu.phone, msg);
+        }
+
+        function renderExamsAdmin() {
+            const select = document.getElementById('exam-stu-select');
+            if (select) {
+                select.innerHTML = students.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.grade} ශ්‍රේණිය)</option>`).join('');
+            }
+            const container = document.getElementById('exam-marks-cards');
+            if (!container) return;
+            container.innerHTML = students.map(stu => {
+                const marks = stu.examMarks || [];
+                const bars = marks.map(m => `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">${m.exam}</span>
+                            <span class="font-black text-emerald-400">${m.score}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="bg-gradient-to-r from-yellow-400 to-emerald-400 h-full" style="width:${m.score}%"></div>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-xs text-slate-500">ලකුණු ඇතුළත් කර නොමැත.</p>`;
+
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-black text-sm text-white">${stu.name} <span class="text-yellow-400 font-mono text-xs">(${stu.id})</span></div>
+                                <div class="text-[11px] text-slate-400">${stu.grade} ශ්‍රේණිය</div>
+                            </div>
+                            ${marks.length ? `<button onclick="sendExamMarksWhatsApp('${stu.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-bold cursor-pointer"><i class="fa-brands fa-whatsapp mr-1"></i> දෙමාපියන්ට යවන්න</button>` : ''}
+                        </div>
+                        <div class="space-y-2">${bars}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addExpenseItem(e) {
+            e.preventDefault();
+            expenses.unshift({
+                id: 'EXP' + Date.now(),
+                month: currentMonth,
+                desc: document.getElementById('exp-desc').value.trim(),
+                amount: Number(document.getElementById('exp-amount').value)
+            });
+            document.getElementById('exp-desc').value = '';
+            document.getElementById('exp-amount').value = '';
+            persistData();
+            renderFinanceAndTimetable();
+            showToast('වියදම සටහන් කරන ලදී!', 'info');
+        }
+
+        function saveTimetableEntry(e) {
+            e.preventDefault();
+            const g = document.getElementById('tt-grade').value;
+            const dt = document.getElementById('tt-day-time').value.trim();
+            classTimetable[g] = dt;
+            document.getElementById('tt-day-time').value = '';
+            persistData();
+            renderFinanceAndTimetable();
+            showToast('පන්ති කාලසටහන යාවත්කාලීන විය!', 'success');
+        }
+
+        function renderFinanceAndTimetable() {
+            let income = 0;
+            students.forEach(s => {
+                if (!s.isFreeCard && (s.paidMonths || []).includes(currentMonth)) income += Number(s.monthlyFee || 0);
+            });
+            const monthExpenses = expenses.filter(ex => ex.month === currentMonth);
+            const totalExp = monthExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            const profit = income - totalExp;
+
+            if (document.getElementById('fin-income')) {
+                document.getElementById('fin-income').textContent = `රු. ${income.toLocaleString()}`;
+                document.getElementById('fin-expense').textContent = `රු. ${totalExp.toLocaleString()}`;
+                document.getElementById('fin-profit').textContent = `රු. ${profit.toLocaleString()}`;
+                const totalVol = Math.max(1, income + totalExp);
+                document.getElementById('fin-bar-income').style.width = `${Math.round((income / totalVol) * 100)}%`;
+                document.getElementById('fin-bar-expense').style.width = `${Math.round((totalExp / totalVol) * 100)}%`;
+
+                document.getElementById('expense-list').innerHTML = monthExpenses.map(ex => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                        <span class="text-slate-300">${ex.desc}</span>
+                        <span class="font-black text-red-400">- රු. ${Number(ex.amount).toLocaleString()}</span>
+                    </div>
+                `).join('') || `<p class="text-xs text-slate-500">මෙම මාසයේ වියදම් සටහන් කර නොමැත.</p>`;
+            }
+
+            const ttList = document.getElementById('timetable-list');
+            if (ttList) {
+                const entries = Object.entries(classTimetable).sort((a, b) => Number(a[0]) - Number(b[0]));
+                ttList.innerHTML = entries.map(([g, dt]) => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                        <span class="font-black text-blue-300">${g} ශ්‍රේණිය</span>
+                        <span class="font-bold text-slate-200">${dt}</span>
+                    </div>
+                `).join('') || `<p class="text-xs text-slate-500">කාලසටහන් ඇතුළත් කර නොමැත.</p>`;
+            }
+        }
+
+        // ==================== SMART ID CARD MODAL & DIRECT DOWNLOADS ====================
+        let activeSingleCardId = 'STU001';
+
+        function openIdCardModal(id) {
+            const stu = students.find(s => s.id === id);
+            if (!stu) return;
+            activeSingleCardId = stu.id;
+            document.getElementById('card-stu-id').textContent = stu.id;
+            document.getElementById('card-stu-name').textContent = stu.name;
+            document.getElementById('card-stu-grade').textContent = `${stu.grade} ශ්‍රේණිය`;
+            const qrBox = document.getElementById('card-qr-box');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, { text: stu.id, width: 78, height: 78, correctLevel: QRCode.CorrectLevel.H });
+            const modal = document.getElementById('idcard-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeIdCardModal() {
+            const modal = document.getElementById('idcard-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function downloadSingleCardPNG() {
+            const cardEl = document.getElementById('printable-id-area');
+            const btn = document.getElementById('btn-dl-single-png');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> PNG සකසමින් පවතී...`;
+            try {
+                const canvas = await html2canvas(cardEl, { scale: 3, useCORS: true, backgroundColor: '#020617' });
+                const link = document.createElement('a');
+                link.download = `Ganithagedara_ID_${activeSingleCardId}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast(`Ganithagedara_ID_${activeSingleCardId}.png බාගත විය!`, 'success');
+            } catch (err) {
+                showToast('PNG බාගත කිරීමේ දෝෂයකි: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function downloadSingleCardPDF() {
+            const cardEl = document.getElementById('printable-id-area');
+            const btn = document.getElementById('btn-dl-single-pdf');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> PDF සකසමින් පවතී...`;
+            try {
+                const canvas = await html2canvas(cardEl, { scale: 3, useCORS: true, backgroundColor: '#020617' });
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [85.6, 54] });
+                pdf.addImage(imgData, 'PNG', 0, 0, 85.6, 54);
+                pdf.save(`Ganithagedara_ID_${activeSingleCardId}.pdf`);
+                showToast(`Ganithagedara_ID_${activeSingleCardId}.pdf බාගත විය!`, 'success');
+            } catch (err) {
+                showToast('PDF බාගත කිරීමේ දෝෂයකි: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        // ==================== BULK PRE-PRINTED QR GENERATOR & DIRECT A4 PDF / PNG ====================
+        function openBulkQrModal() {
+            const modal = document.getElementById('bulk-qr-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            generateBulkQrGrid();
+        }
+
+        function closeBulkQrModal() {
+            const modal = document.getElementById('bulk-qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function generateBulkQrGrid() {
+            const start = Math.max(1, parseInt(document.getElementById('bulk-start-num').value) || 1);
+            const end = Math.min(200, Math.max(start, parseInt(document.getElementById('bulk-end-num').value) || 8));
+            const container = document.getElementById('bulk-print-area');
+            container.innerHTML = '';
+
+            const codes = [];
+            for (let i = start; i <= end; i++) {
+                codes.push('STU' + String(i).padStart(3, '0'));
+            }
+
+            const cardsPerPage = 8;
+            for (let p = 0; p < codes.length; p += cardsPerPage) {
+                const pageCodes = codes.slice(p, p + cardsPerPage);
+                const pageNum = Math.floor(p / cardsPerPage) + 1;
+
+                const pageWrapper = document.createElement('div');
+                pageWrapper.className = 'bulk-a4-sheet mx-auto bg-white p-6 rounded-xl shadow-xl border border-slate-300 text-slate-900';
+                pageWrapper.style.width = '794px';
+                pageWrapper.style.minHeight = '1122px';
+
+                pageWrapper.innerHTML = `
+                    <div class="flex items-center justify-between border-b-2 border-slate-800 pb-2 mb-4">
+                        <div class="font-black text-sm text-slate-900">ගණිතගෙදර - වල්ගම, මාතර • SMART PVC ID CARDS (${pageCodes[0]} - ${pageCodes[pageCodes.length - 1]})</div>
+                        <div class="text-xs font-bold text-slate-600">පිටුව ${pageNum} • CR80 Standard (85.6mm × 54mm)</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-5" id="bulk-page-grid-${pageNum}"></div>
+                `;
+                container.appendChild(pageWrapper);
+
+                const gridEl = pageWrapper.querySelector(`#bulk-page-grid-${pageNum}`);
+                pageCodes.forEach(code => {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl overflow-hidden border-2 border-yellow-500 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-950 text-white flex flex-col justify-between shadow-md';
+                    card.style.height = '226px';
+                    card.innerHTML = `
+                        <div class="bg-gradient-to-r from-yellow-400 to-amber-500 px-3.5 py-2 flex items-center justify-between">
+                            <div>
+                                <div class="text-slate-950 font-black text-xs leading-tight">ගණිතගෙදර - වල්ගම</div>
+                                <div class="text-slate-900 font-bold text-[9px]">රොෂාන් මාරඹගේ • 077 33 89 479</div>
+                            </div>
+                            <i class="fa-solid fa-square-root-variable text-slate-950 text-base"></i>
+                        </div>
+                        <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 flex-1">
+                            <div class="space-y-1.5 flex-1">
+                                <span class="inline-block px-2 py-0.5 rounded bg-yellow-400/20 border border-yellow-400/60 text-yellow-300 font-mono font-black text-xs">${code}</span>
+                                <div class="text-[10px] text-slate-200 border-b border-dashed border-slate-500 pb-0.5 pt-1">නම: ...........................................</div>
+                                <div class="text-[10px] text-slate-200 border-b border-dashed border-slate-500 pb-0.5">ශ්‍රේණිය: ..................</div>
+                            </div>
+                            <div id="bulk-qr-${code}" class="bg-white p-1.5 rounded-xl shrink-0"></div>
+                        </div>
+                        <div class="bg-slate-950/95 px-3.5 py-1 text-[8.5px] text-slate-300 flex justify-between border-t border-slate-800">
+                            <span>සෑම මසකම 2වැනි සතියට පෙර ගාස්තු ගෙවන්න</span>
+                            <span class="text-yellow-400 font-bold">MATARA</span>
+                        </div>
+                    `;
+                    gridEl.appendChild(card);
+                    new QRCode(document.getElementById(`bulk-qr-${code}`), { text: code, width: 76, height: 76, correctLevel: QRCode.CorrectLevel.H });
+                });
+            }
+        }
+
+        async function downloadBulkCardsPDF() {
+            const sheets = document.querySelectorAll('.bulk-a4-sheet');
+            if (!sheets.length) return;
+            const btn = document.getElementById('btn-dl-bulk-pdf');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> A4 PDF සකසමින් පවතී...`;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const startNum = document.getElementById('bulk-start-num').value;
+                const endNum = document.getElementById('bulk-end-num').value;
+
+                for (let i = 0; i < sheets.length; i++) {
+                    if (i > 0) pdf.addPage();
+                    const canvas = await html2canvas(sheets[i], { scale: 2.2, useCORS: true, backgroundColor: '#ffffff' });
+                    const imgData = canvas.toDataURL('image/png');
+                    pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
+                }
+
+                pdf.save(`Ganithagedara_Bulk_Cards_${startNum}_to_${endNum}.pdf`);
+                showToast('A4 Multi-Page PDF ගොනුව සාර්ථකව බාගත විය!', 'success');
+            } catch (err) {
+                showToast('PDF බාගත කිරීමේ දෝෂයකි: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function downloadBulkCardsPNG() {
+            const sheets = document.querySelectorAll('.bulk-a4-sheet');
+            if (!sheets.length) return;
+            const btn = document.getElementById('btn-dl-bulk-png');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> PNG සකසමින් පවතී...`;
+
+            try {
+                for (let i = 0; i < sheets.length; i++) {
+                    const canvas = await html2canvas(sheets[i], { scale: 2.5, useCORS: true, backgroundColor: '#ffffff' });
+                    const link = document.createElement('a');
+                    link.download = `Ganithagedara_Bulk_Cards_Page_${i + 1}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }
+                showToast(`PNG පිටු ${sheets.length} ක් බාගත විය!`, 'success');
+            } catch (err) {
+                showToast('PNG බාගත කිරීමේ දෝෂයකි: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        // ==================== TABS, HELPERS, AUDIO & BACKUPS ====================
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-yellow-400', 'text-slate-950');
+                b.classList.add('text-slate-300', 'hover:bg-white/5');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-yellow-400', 'text-slate-950');
+                activeBtn.classList.remove('text-slate-300', 'hover:bg-white/5');
+            }
+        }
+
+        function changeActiveMonth(val) {
+            currentMonth = val;
+            refreshAllUI();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            btn.innerHTML = soundEnabled
+                ? `<i class="fa-solid fa-volume-high"></i> <span class="hidden sm:inline">Sound ON</span>`
+                : `<i class="fa-solid fa-volume-xmark text-slate-400"></i> <span class="hidden sm:inline text-slate-400">Muted</span>`;
+        }
+
+        function toggleAutoWhatsApp() {
+            autoWhatsAppEnabled = !autoWhatsAppEnabled;
+            const btn = document.getElementById('btn-auto-wa');
+            if (autoWhatsAppEnabled) {
+                btn.className = 'px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-300 text-[11px] font-extrabold cursor-pointer';
+                btn.textContent = 'ON (සක්‍රීයයි)';
+            } else {
+                btn.className = 'px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-400 text-[11px] font-extrabold cursor-pointer';
+                btn.textContent = 'OFF (අක්‍රීයයි)';
+            }
+        }
+
+        function playBeep(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                if (type === 'success') {
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.16);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.42);
+                }
+            } catch (e) {}
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const styles = {
+                success: 'bg-emerald-950 border-emerald-400 text-emerald-200',
+                error: 'bg-red-950 border-red-400 text-red-200',
+                info: 'bg-slate-900 border-yellow-400 text-yellow-200'
+            };
+            box.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold flex items-center gap-2.5 ${styles[type] || styles.info}`;
+            box.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportFullJSONBackup() {
+            downloadFile(JSON.stringify(students, null, 2), `Ganithagedara_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+            showToast('සම්පූර්ණ JSON Backup ගොනුව බාගත විය!', 'success');
+        }
+
+        function importJSONBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = JSON.parse(evt.target.result);
+                    if (Array.isArray(data)) {
+                        students = data;
+                        persistData();
+                        refreshAllUI();
+                        showToast('Backup දත්ත සාර්ථකව ප්‍රතිස්ථාපනය විය!', 'success');
+                    }
+                } catch (err) {
+                    showToast('වැරදි Backup ගොනුවකි!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportAllStudentsCSV() {
+            let csv = '\uFEFFID,Name,Grade,Phone,MonthlyFee,FreeCard,PaidMonths,TotalDue\n';
+            students.forEach(s => {
+                const info = getStudentFeeSummary(s);
+                csv += `"${s.id}","${s.name}","Grade ${s.grade}","${s.phone}",${s.monthlyFee},${s.isFreeCard ? 'Yes' : 'No'},"${(s.paidMonths||[]).join(' ')}",${info.totalDueAmount}\n`;
+            });
+            downloadFile(csv, `Ganithagedara_All_Students_${currentMonth}.csv`, 'text/csv;charset=utf-8;');
+            showToast('සිසුන්ගේ ගාස්තු වාර්තාව බාගත විය!', 'success');
+        }
+
+        function exportWeeklyAttendanceCSV() {
+            let csv = '\uFEFFID,Name,Grade,Week1,Week2,Week3,Week4,Week5\n';
+            students.forEach(s => {
+                const w = (s.weeklyAttendance && s.weeklyAttendance[currentMonth]) || [false, false, false, false, false];
+                csv += `"${s.id}","${s.name}","Grade ${s.grade}",${w.map(v => v ? 'Present' : 'Absent').join(',')}\n`;
+            });
+            downloadFile(csv, `Ganithagedara_Weekly_Attendance_${currentMonth}.csv`, 'text/csv;charset=utf-8;');
+            showToast('සතිපතා පැමිණීමේ වාර්තාව බාගත විය!', 'success');
+        }
+
+        function exportTodayAttendanceCSV() {
+            const presentToday = students.filter(s => Boolean(s.attendanceToday));
+            if (presentToday.length === 0) {
+                showToast('අද දින පැමිණි සිසුන් නොමැත!', 'error');
+                return;
+            }
+            let csv = '\uFEFFTime,ID,Name,Grade,Fee Status\n';
+            presentToday.forEach(s => {
+                const info = getStudentFeeSummary(s);
+                const status = info.isFreeCard ? 'FREE CARD' : (info.totalDueAmount === 0 ? 'PAID' : `DUE Rs.${info.totalDueAmount}`);
+                csv += `"${s.attendanceToday}","${s.id}","${s.name}","Grade ${s.grade}","${status}"\n`;
+            });
+            downloadFile(csv, `Ganithagedara_Daily_Attendance_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+            showToast('අද පැමිණීමේ වාර්තාව බාගත විය!', 'success');
+        }
+
+        // ==================== LIVE FIREBASE INTEGRATION ====================
+        function saveAndConnectFirebase() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            if (!raw) {
+                showToast('කරුණාකර Firebase Config JSON කේතය ඇතුළත් කරන්න!', 'error');
+                return;
+            }
+            initFirebaseFromString(raw, false);
+        }
+
+        function initFirebaseFromString(rawStr, silent) {
+            try {
+                const cfg = JSON.parse(rawStr);
+                firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+                firestoreDb = firebase.firestore();
+                firebaseAuth = firebase.auth();
+                localStorage.setItem('ganithagedara_fb_config', rawStr);
+
+                document.getElementById('cloud-status-badge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                document.getElementById('cloud-status-badge').innerHTML = `<i class="fa-solid fa-cloud-check mr-1"></i> Live Cloud Connected`;
+
+                document.getElementById('demo-login-box').classList.add('hidden');
+                document.getElementById('firebase-login-form').classList.remove('hidden');
+
+                firestoreDb.collection('ganithagedara_students').onSnapshot(snap => {
+                    if (!snap.empty) {
+                        students = snap.docs.map(d => d.data());
+                        localStorage.setItem('ganithagedara_students_v3', JSON.stringify(students));
+                        refreshAllUI();
+                    }
+                });
+
+                if (!silent) showToast('Google Firebase Live Cloud සාර්ථකව සම්බන්ධ විය!', 'success');
+            } catch (e) {
+                if (!silent) showToast('Firebase Config JSON කේතය වැරදියි!', 'error');
+            }
+        }
+
+        function copyFirestoreRules() {
+            const rules = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /ganithagedara_students/{studentId} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}`;
+            const ta = document.createElement('textarea');
+            ta.value = rules;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Firestore Security Rules පිටපත් විය!', 'success');
         }
     </script>
-
 </body>
 </html>
