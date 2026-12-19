@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ගණිතගෙදර - ආයතනික වාර්තා, කාලසටහන & Backup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Noto Sans Sinhala', sans-serif; background:#020617; color:#f8fafc; }</style>
+</head>
+<body class="p-4 max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <header class="bg-slate-900 border border-yellow-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold text-yellow-400">ගණිතගෙදර - රොෂාන් මාරඹගේ</h1>
+      <p class="text-xs text-slate-400">ඒකාබද්ධ ආයතනික වාර්තා • ආදායම්/වියදම් • කාලසටහන • Backup</p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs font-bold">
+      <a href="index.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200">← මුල් පිටුව</a>
+      <a href="ganithagedara.html" class="px-3 py-2 rounded-xl bg-yellow-400/20 text-yellow-300 border border-yellow-500/30">ගණිතගෙදර</a>
+      <a href="apex.html" class="px-3 py-2 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30">APEX</a>
+      <a href="royal.html" class="px-3 py-2 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/30">Royal Academy</a>
+    </div>
+  </header>
+
+  <!-- Overall KPI Summary -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="bg-slate-900 border-l-4 border-l-blue-400 rounded-2xl p-4">
+      <div class="text-xs text-slate-400 font-bold">මුළු සිසුන් (ආයතන 3 ම)</div>
+      <div id="kpi-total-stu" class="text-2xl font-extrabold text-white mt-1">0</div>
+    </div>
+    <div class="bg-slate-900 border-l-4 border-l-emerald-400 rounded-2xl p-4">
+      <div class="text-xs text-slate-400 font-bold">මුළු ගාස්තු ආදායම (Paid)</div>
+      <div id="kpi-income" class="text-2xl font-extrabold text-emerald-400 mt-1">රු. 0</div>
+    </div>
+    <div class="bg-slate-900 border-l-4 border-l-red-500 rounded-2xl p-4">
+      <div class="text-xs text-slate-400 font-bold">මුළු වියදම් (Expenses)</div>
+      <div id="kpi-expense" class="text-2xl font-extrabold text-red-400 mt-1">රු. 0</div>
+    </div>
+    <div class="bg-slate-900 border-l-4 border-l-yellow-400 rounded-2xl p-4">
+      <div class="text-xs text-slate-400 font-bold">ශුද්ධ ලාභය (Net Profit)</div>
+      <div id="kpi-profit" class="text-2xl font-extrabold text-yellow-400 mt-1">රු. 0</div>
+    </div>
+  </section>
+
+  <!-- Institute Breakdown -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4" id="inst-breakdown"></section>
+
+  <!-- Two Columns: Expenses & Timetable -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- Expenses -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h2 class="text-base font-extrabold text-red-400">ආයතනික වියදම් (Expenses)</h2>
+      <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+        <select id="exp-inst" class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+          <option value="ගණිතගෙදර">ගණිතගෙදර</option>
+          <option value="APEX">APEX</option>
+          <option value="Royal Academy">Royal Academy</option>
+          <option value="පොදු">පොදු (All)</option>
+        </select>
+        <input id="exp-desc" required placeholder="විස්තරය (උදා: Tute මුද්‍රණ)" class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+        <input id="exp-amt" type="number" required placeholder="රු." class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-red-300 font-bold">
+        <button type="submit" class="sm:col-span-4 bg-red-500 hover:bg-red-400 text-white font-bold py-2 rounded-xl">+ වියදම සටහන් කරන්න</button>
+      </form>
+      <div id="expense-list" class="space-y-2 max-h-52 overflow-y-auto text-xs"></div>
+    </div>
+
+    <!-- Master Timetable -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h2 class="text-base font-extrabold text-blue-400">ඒකාබද්ධ පන්ති කාලසටහන (Master Timetable)</h2>
+      <form onsubmit="addTimetable(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <select id="tt-inst" class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+          <option value="ගණිතගෙදර">ගණිතගෙදර</option>
+          <option value="APEX">APEX</option>
+          <option value="Royal Academy">Royal Academy</option>
+        </select>
+        <input id="tt-grade" required placeholder="ශ්‍රේණිය (උදා: 11 ශ්‍රේණිය)" class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+        <input id="tt-time" required placeholder="සෙනසුරාදා 08:30 AM" class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+        <button type="submit" class="sm:col-span-3 bg-blue-500 hover:bg-blue-400 text-white font-bold py-2 rounded-xl">+ කාලසටහනට එක් කරන්න</button>
+      </form>
+      <div id="tt-list" class="space-y-2 max-h-52 overflow-y-auto text-xs"></div>
+    </div>
+  </section>
+
+  <!-- Unpaid Students Tracker -->
+  <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 overflow-x-auto">
+    <h2 class="text-base font-extrabold text-amber-400">හිඟ ගාස්තු ඇති සිසුන් (Unpaid Students - ආයතන 3 ම)</h2>
+    <table class="w-full text-left text-xs border-collapse">
+      <thead>
+        <tr class="text-slate-400 border-b border-slate-800">
+          <th class="p-2">ආයතනය</th><th class="p-2">ID</th><th class="p-2">නම</th><th class="p-2">ශ්‍රේණිය</th><th class="p-2">හිඟ මුදල</th><th class="p-2 text-right">WhatsApp</th>
+        </tr>
+      </thead>
+      <tbody id="unpaid-tbody" class="divide-y divide-slate-800/70"></tbody>
+    </table>
+  </section>
+
+  <!-- Backup & Restore -->
+  <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-base font-extrabold text-emerald-400">සම්පූර්ණ දත්ත Backup & Restore</h2>
+      <p class="text-xs text-slate-400">ආයතන 3 හිම සිසු දත්ත, වියදම් සහ කාලසටහන් එකවර සුරකින්න.</p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs font-bold">
+      <button onclick="exportAllBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950">Download Full Backup (JSON)</button>
+      <label class="px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white cursor-pointer">
+        Restore Backup
+        <input type="file" accept=".json" onchange="importAllBackup(event)" class="hidden">
+      </label>
+    </div>
+  </section>
+
+  <script>
+    const KEYS = {
+      gg: 'lms_ganithagedara_v1',
+      apex: 'lms_apex_v1',
+      royal: 'lms_royal_v1',
+      exp: 'lms_master_expenses_v1',
+      tt: 'lms_master_timetable_v1'
+    };
+
+    const getArr = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+    let expenses = getArr(KEYS.exp);
+    let timetable = getArr(KEYS.tt);
+
+    function renderAll() {
+      const gg = getArr(KEYS.gg);
+      const apex = getArr(KEYS.apex);
+      const royal = getArr(KEYS.royal);
+
+      const calc = (list, name, color) => {
+        const income = list.filter(s => s.paid).reduce((a, b) => a + Number(b.fee || 0), 0);
+        const unpaid = list.filter(s => !s.paid).reduce((a, b) => a + Number(b.fee || 0), 0);
+        return { name, color, count: list.length, income, unpaid, list };
+      };
+
+      const data = [
+        calc(gg, 'ගණිතගෙදර', 'yellow'),
+        calc(apex, 'APEX', 'blue'),
+        calc(royal, 'Royal Academy', 'purple')
+      ];
+
+      const totalStu = data.reduce((a, b) => a + b.count, 0);
+      const totalInc = data.reduce((a, b) => a + b.income, 0);
+      const totalExp = expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      document.getElementById('kpi-total-stu').textContent = totalStu;
+      document.getElementById('kpi-income').textContent = `රු. ${totalInc.toLocaleString()}`;
+      document.getElementById('kpi-expense').textContent = `රු. ${totalExp.toLocaleString()}`;
+      document.getElementById('kpi-profit').textContent = `රු. ${(totalInc - totalExp).toLocaleString()}`;
+
+      document.getElementById('inst-breakdown').innerHTML = data.map(d => `
+        <div class="bg-slate-900 border border-${d.color}-500/40 rounded-2xl p-4 space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-sm text-${d.color}-400">${d.name}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 font-bold">සිසුන්: ${d.count}</span>
+          </div>
+          <div class="flex justify-between"><span class="text-slate-400">ලැබුණු ගාස්තු:</span><span class="text-emerald-400 font-bold">රු. ${d.income.toLocaleString()}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">හිඟ ගාස්තු:</span><span class="text-red-400 font-bold">රු. ${d.unpaid.toLocaleString()}</span></div>
+        </div>`).join('');
+
+      document.getElementById('expense-list').innerHTML = expenses.length ? expenses.map((e, i) => `
+        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div><span class="text-slate-400">[${e.inst}]</span> ${e.desc}</div>
+          <div class="flex items-center gap-2"><span class="text-red-400 font-bold">- රු. ${Number(e.amount).toLocaleString()}</span><button onclick="delExp(${i})" class="text-slate-500 hover:text-red-400">X</button></div>
+        </div>`).join('') : '<div class="text-slate-500">වියදම් සටහන් කර නොමැත.</div>';
+
+      document.getElementById('tt-list').innerHTML = timetable.length ? timetable.map((t, i) => `
+        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div><b class="text-blue-300">${t.inst}</b> • ${t.grade}</div>
+          <div class="flex items-center gap-2"><span class="text-slate-200 font-bold">${t.time}</span><button onclick="delTt(${i})" class="text-slate-500 hover:text-red-400">X</button></div>
+        </div>`).join('') : '<div class="text-slate-500">කාලසටහන් ඇතුළත් කර නොමැත.</div>';
+
+      const allUnpaid = data.flatMap(d => d.list.filter(s => !s.paid).map(s => ({ ...s, inst: d.name })));
+      document.getElementById('unpaid-tbody').innerHTML = allUnpaid.length ? allUnpaid.map(s => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="p-2 font-bold">${s.inst}</td>
+          <td class="p-2 font-mono text-yellow-400">${s.id}</td>
+          <td class="p-2 font-bold">${s.name}</td>
+          <td class="p-2">${s.grade}</td>
+          <td class="p-2 text-red-400 font-bold">රු. ${Number(s.fee).toLocaleString()}</td>
+          <td class="p-2 text-right"><button onclick="sendReminder('${s.inst}','${s.name}','${s.id}',${s.fee},'${s.phone}')" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg font-bold">WA</button></td>
+        </tr>`).join('') : '<tr><td colspan="6" class="p-4 text-center text-emerald-400">හිඟ ගාස්තු ඇති සිසුන් නොමැත!</td></tr>';
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      expenses.unshift({ inst: document.getElementById('exp-inst').value, desc: document.getElementById('exp-desc').value.trim(), amount: Number(document.getElementById('exp-amt').value) });
+      localStorage.setItem(KEYS.exp, JSON.stringify(expenses));
+      e.target.reset(); renderAll();
+    }
+    function delExp(i) { expenses.splice(i, 1); localStorage.setItem(KEYS.exp, JSON.stringify(expenses)); renderAll(); }
+
+    function addTimetable(e) {
+      e.preventDefault();
+      timetable.push({ inst: document.getElementById('tt-inst').value, grade: document.getElementById('tt-grade').value.trim(), time: document.getElementById('tt-time').value.trim() });
+      localStorage.setItem(KEYS.tt, JSON.stringify(timetable));
+      e.target.reset(); renderAll();
+    }
+    function delTt(i) { timetable.splice(i, 1); localStorage.setItem(KEYS.tt, JSON.stringify(timetable)); renderAll(); }
+
+    function sendReminder(inst, name, id, fee, phone) {
+      const num = String(phone).split(',')[0].replace(/\D/g, '');
+      const msg = encodeURIComponent(`*${inst} - මාතර*\nහිතවත් දෙමාපියනි,\n${name} (${id}) සඳහා හිඟ පන්ති ගාස්තුව: රු. ${fee}\nකරුණාකර ගාස්තු පියවන්න. - රොෂාන් මාරඹගේ (077 33 89 479)`);
+      window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+    }
+
+    function exportAllBackup() {
+      const payload = {
+        ganithagedara: getArr(KEYS.gg),
+        apex: getArr(KEYS.apex),
+        royal: getArr(KEYS.royal),
+        expenses,
+        timetable
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Ganithagedara_Full_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importAllBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (d.ganithagedara) localStorage.setItem(KEYS.gg, JSON.stringify(d.ganithagedara));
+          if (d.apex) localStorage.setItem(KEYS.apex, JSON.stringify(d.apex));
+          if (d.royal) localStorage.setItem(KEYS.royal, JSON.stringify(d.royal));
+          if (d.expenses) { expenses = d.expenses; localStorage.setItem(KEYS.exp, JSON.stringify(expenses)); }
+          if (d.timetable) { timetable = d.timetable; localStorage.setItem(KEYS.tt, JSON.stringify(timetable)); }
+          renderAll(); alert('Backup දත්ත සාර්ථකව ප්‍රතිස්ථාපනය විය!');
+        } catch { alert('වැරදි Backup ගොනුවකි!'); }
+      };
+      r.readAsText(file);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
